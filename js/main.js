@@ -1,3 +1,28 @@
+import { cartTotal, getCartItems } from './cart.mjs';
+import { loadCart, onCartStorageChange } from './cart-store.mjs';
+import { formatPrice } from './product.mjs';
+
+function setDownload(link, fields, items) {
+  if (link.hasAttribute('href')) {
+    URL.revokeObjectURL(link.href);
+  }
+  const lines = [
+    'ShopProject — черновик заявки',
+    '',
+    ...items.map(item => `${item.name} × ${item.quantity} — ${formatPrice(item.price * item.quantity)}`),
+    `Сумма товаров: ${formatPrice(cartTotal(items))}`,
+    '',
+    `Имя: ${fields.get('name')}`,
+    `E-mail: ${fields.get('email')}`,
+    `Телефон: ${fields.get('phone')}`,
+  ];
+  for (const [key, label] of [['date', 'Дата связи'], ['topic', 'Тема'], ['comment', 'Комментарий']]) {
+    const value = fields.get(key);
+    if (value) lines.push(`${label}: ${value}`);
+  }
+  link.href = URL.createObjectURL(new Blob([lines.join('\n') + '\n'], { type: 'text/plain;charset=utf-8' }));
+}
+
 // Скрипт подключён на главной (модальное окно) и на странице заявки,
 // поэтому перед работой с элементом проверяем, что он есть на странице.
 
@@ -15,7 +40,7 @@ function getErrorText(field) {
 
   if (validity.valueMissing) {
     if (field.type === 'checkbox') {
-      return 'Нужно согласие на обработку данных.';
+      return 'Подтвердите, что проверили данные заявки.';
     }
     if (field.tagName === 'SELECT') {
       return 'Выберите вариант из списка.';
@@ -24,7 +49,7 @@ function getErrorText(field) {
   }
 
   if (validity.typeMismatch && field.type === 'email') {
-    return 'Введите e-mail в формате name@example.ru.';
+    return 'Введите e-mail в формате name@example.com.';
   }
 
   if (validity.patternMismatch && field.type === 'tel') {
@@ -96,7 +121,7 @@ function setupForm(form, onSuccess) {
   });
 
   form.addEventListener('submit', (event) => {
-    // Backend пока не подключён, поэтому отменяем стандартную отправку.
+    // Заявка формируется локально в виде файла.
     event.preventDefault();
 
     const fields = Array.from(form.elements).filter((field) => field.willValidate);
@@ -108,8 +133,9 @@ function setupForm(form, onSuccess) {
       return;
     }
 
-    onSuccess();
-    form.reset();
+    if (onSuccess(new FormData(form)) !== false) {
+      form.reset();
+    }
   });
 }
 
@@ -129,13 +155,10 @@ if (orderDialog) {
   // Открываем окно: подставляем товар, показываем чистую форму.
   orderButtons.forEach((button) => {
     button.addEventListener('click', () => {
-      const productName = button.dataset.product;
-
-      selectedProductInput.value = productName;
-      dialogProduct.textContent = productName;
-
+      const product = getCartItems({ [button.dataset.product]: 1 })[0];
       orderForm.reset();
-      clearErrors(orderForm);
+      selectedProductInput.value = product.id;
+      dialogProduct.textContent = product.name;
       orderForm.hidden = false;
       dialogSuccess.hidden = true;
 
@@ -157,11 +180,17 @@ if (orderDialog) {
     }
   });
 
-  // После успешной отправки вместо формы показываем сообщение.
-  setupForm(orderForm, () => {
+  setupForm(orderForm, fields => {
+    const download = dialogSuccess.querySelector('[data-order-download]');
+    const products = getCartItems({ [selectedProductInput.value]: 1 });
+    if (fields.get('topic')) {
+      const topic = orderForm.elements.namedItem('topic');
+      fields.set('topic', topic.selectedOptions[0].textContent);
+    }
+    setDownload(download, fields, products);
     orderForm.hidden = true;
     dialogSuccess.hidden = false;
-    dialogSuccess.querySelector('button').focus();
+    download.focus();
   });
 }
 
@@ -172,18 +201,54 @@ const orderPageForm = document.getElementById('order-page-form');
 
 if (orderPageForm) {
   const successMessage = document.getElementById('success-message');
+  const download = successMessage.querySelector('[data-order-download]');
   const productSelect = document.getElementById('order-product');
+  const orderQuantity = document.getElementById('order-quantity');
+  const params = new URLSearchParams(window.location.search);
+  const cartMode = params.get('source') === 'cart';
 
-  // Если пришли по ссылке order.html?product=product-3, выбираем этот товар.
-  const productFromUrl = new URLSearchParams(window.location.search).get('product');
-  const hasProduct = Array.from(productSelect.options).some((option) => option.value === productFromUrl);
-
-  if (hasProduct) {
+  const productFromUrl = params.get('product');
+  if ([...productSelect.options].some(option => option.value === productFromUrl)) {
     productSelect.value = productFromUrl;
   }
 
-  setupForm(orderPageForm, () => {
+  function updateCartSummary(cart) {
+    const items = getCartItems(cart);
+    const list = orderPageForm.querySelector('[data-order-items]');
+    list.replaceChildren(...items.map(item => {
+      const line = document.createElement('li');
+      line.textContent = `${item.name} × ${item.quantity} — ${formatPrice(item.quantity * item.price)}`;
+      return line;
+    }));
+    orderPageForm.querySelector('[data-order-total]').textContent = items.length
+      ? `Сумма товаров: ${formatPrice(cartTotal(items))}` : '';
+    orderPageForm.querySelector('[data-order-empty]').hidden = items.length > 0;
+    orderPageForm.querySelector('[type="submit"]').disabled = items.length === 0;
+  }
+
+  if (cartMode) {
+    orderPageForm.querySelector('[data-direct-order]').hidden = true;
+    productSelect.disabled = orderQuantity.disabled = true;
+    orderPageForm.querySelector('[data-order-cart]').hidden = false;
+    updateCartSummary(loadCart());
+    onCartStorageChange(cart => {
+      updateCartSummary(cart);
+      successMessage.hidden = true;
+    });
+  }
+
+  setupForm(orderPageForm, fields => {
+    const cart = cartMode ? loadCart() : { [productSelect.value]: Number(orderQuantity.value) };
+    const items = getCartItems(cart);
+    if (!items.length) {
+      updateCartSummary(cart);
+      return false;
+    }
+
+    setDownload(download, fields, items);
     successMessage.hidden = false;
     successMessage.focus();
   });
+  orderPageForm.addEventListener('input', () => { successMessage.hidden = true; });
+  orderPageForm.hidden = false;
 }

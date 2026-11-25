@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Корзина ShopProject. Товары, количество и сумма заказа.">
+  <title>Корзина · ShopProject</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/cart-page.mjs"></script>
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Корзина · ShopProject">
+  <meta property="og:description" content="Корзина ShopProject. Товары, количество и сумма заказа.">
+</head>
+<body id="top">
+  <a class="skip-link" href="#main-content">К основному содержанию</a>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="site-header__logo" href="index.html">Shop<span class="site-header__logo-accent">Project</span></a>
+
+      <nav class="site-nav" aria-label="Основная навигация">
+        <ul class="site-nav__list">
+          <li><a class="site-nav__link" href="index.html">Главная</a></li>
+          <li><a class="site-nav__link" href="catalog.html">Каталог</a></li>
+          <li><a class="site-nav__link" href="contacts.html">Помощь</a></li>
+        </ul>
+      </nav>
+
+      <a class="site-header__cart" href="cart.html" aria-current="page">
+        Корзина <span class="site-header__count" data-cart-count hidden>0</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="site-main" id="main-content" tabindex="-1">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+      <a class="breadcrumbs__link" href="index.html">Главная</a>
+      <span class="breadcrumbs__separator" aria-hidden="true">/</span>
+      <span class="breadcrumbs__current">Корзина</span>
+    </nav>
+
+    <section class="section page-intro">
+      <h1 class="section__title">Корзина</h1>
+      <noscript><p>Включите JavaScript, чтобы пользоваться корзиной.</p></noscript>
+
+      <div class="cart-empty" data-cart-empty hidden>
+        <h2>Корзина пока пуста</h2>
+        <p>Выберите товары в каталоге и добавьте их в корзину.</p>
+        <a class="button button--primary" href="catalog.html">Перейти в каталог</a>
+      </div>
+
+      <div class="cart-layout" data-cart-content hidden>
+        <ul class="cart-items" data-cart-items></ul>
+
+        <section class="cart-summary">
+          <h2>Ваш заказ</h2>
+          <dl class="cart-summary__values">
+            <div><dt>Количество</dt><dd data-cart-units></dd></div>
+            <div><dt>Сумма товаров</dt><dd data-cart-total></dd></div>
+          </dl>
+          <a class="button button--primary" href="order.html?source=cart">Перейти к оформлению</a>
+          <a class="cart-summary__catalog" href="catalog.html">Продолжить покупки</a>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <template id="cart-item">
+    <li class="cart-item">
+      <img alt="" width="320" height="240">
+      <div class="cart-item__details">
+        <a class="cart-item__name" data-item-link></a>
+        <p class="cart-item__unit-price" data-item-price></p>
+      </div>
+      <label class="cart-item__quantity-field">
+        <span>Количество</span>
+        <select class="cart-item__quantity"></select>
+      </label>
+      <strong class="cart-item__subtotal" data-item-subtotal></strong>
+      <button class="cart-item__remove" type="button">Удалить</button>
+    </li>
+  </template>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <div>
+        <a class="site-footer__logo" href="index.html">Shop<span>Project</span></a>
+        <p class="site-footer__text">Электроника и аксессуары</p>
+      </div>
+
+      <nav class="site-footer__nav" aria-label="Навигация в подвале">
+        <a href="catalog.html">Каталог</a>
+        <a href="contacts.html">Помощь</a>
+        <a href="cart.html">Корзина</a>
+      </nav>
+
+      <a class="to-top" href="#top">Наверх <span aria-hidden="true">↑</span></a>
+    </div>
+  </footer>
+  <p class="cart-notice" data-cart-notice role="status"></p>
+</body>
+</html>

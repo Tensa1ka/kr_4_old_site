@@ -3,15 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Учебный интернет-магазин электроники и гаджетов: популярные товары и заявка на покупку.">
+  <meta name="description" content="ShopProject — электроника и аксессуары. Наушники, колонки, умные часы и техника для работы.">
   <title>ShopProject · Электроника и гаджеты</title>
   <link rel="stylesheet" href="css/style.css">
-  <script src="js/main.js" defer></script>
+  <script type="module" src="js/main.js"></script>
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="ShopProject · Электроника и гаджеты">
-  <meta property="og:description" content="Учебный frontend-проект интернет-магазина.">
-  <meta property="og:image" content="https://Tensa1ka.github.io/kr1-html-css-shop/images/preview.jpg">
+  <meta property="og:description" content="ShopProject — электроника и аксессуары. Наушники, колонки, умные часы и техника для работы.">
 </head>
 <body id="top">
   <a class="skip-link" href="#main-content">К основному содержанию</a>
@@ -23,11 +22,13 @@
         <ul class="site-nav__list">
           <li><a class="site-nav__link site-nav__link--active" href="index.html" aria-current="page">Главная</a></li>
           <li><a class="site-nav__link" href="catalog.html">Каталог</a></li>
-          <li><a class="site-nav__link" href="contacts.html">Контакты</a></li>
+          <li><a class="site-nav__link" href="contacts.html">Помощь</a></li>
         </ul>
       </nav>
 
-      <a class="site-header__order" href="order.html">Оформить заявку</a>
+      <a class="site-header__cart" href="cart.html">
+        Корзина <span class="site-header__count" data-cart-count hidden>0</span>
+      </a>
     </div>
   </header>
 
@@ -92,8 +93,8 @@
           <p class="product-card__description">Полноразмерные наушники с шумоподавлением и 30 часами работы.</p>
           <p class="product-card__price">5&nbsp;990&nbsp;₽</p>
           <div class="product-card__actions">
-            <button class="button button--primary product-card__action product-card__button" type="button" data-product="Беспроводные наушники Pulse">Заказать</button>
-            <a class="button button--secondary product-card__action" href="product.html">Подробнее</a>
+            <button class="button button--primary product-card__action" type="button" data-cart-add="product-1">В корзину</button>
+            <button class="button button--secondary product-card__action product-card__button" type="button" data-product="product-1">Быстрый заказ</button>
           </div>
         </article>
 
@@ -107,8 +108,8 @@
           <p class="product-card__description">Компактная колонка с защитой от воды и мощным звуком.</p>
           <p class="product-card__price">3&nbsp;490&nbsp;₽</p>
           <div class="product-card__actions">
-            <button class="button button--primary product-card__action product-card__button" type="button" data-product="Портативная колонка Wave">Заказать</button>
-            <a class="button button--secondary product-card__action" href="product-2.html">Подробнее</a>
+            <button class="button button--primary product-card__action" type="button" data-cart-add="product-2">В корзину</button>
+            <button class="button button--secondary product-card__action product-card__button" type="button" data-product="product-2">Быстрый заказ</button>
           </div>
         </article>
 
@@ -123,8 +124,8 @@
           <p class="product-card__description">Пульс, сон, шаги и GPS – до 10 дней без зарядки.</p>
           <p class="product-card__price">7&nbsp;190&nbsp;₽ <s class="product-card__old-price">8&nbsp;990&nbsp;₽</s></p>
           <div class="product-card__actions">
-            <button class="button button--primary product-card__action product-card__button" type="button" data-product="Умные часы Fit S">Заказать</button>
-            <a class="button button--secondary product-card__action" href="product-3.html">Подробнее</a>
+            <button class="button button--primary product-card__action" type="button" data-cart-add="product-3">В корзину</button>
+            <button class="button button--secondary product-card__action product-card__button" type="button" data-product="product-3">Быстрый заказ</button>
           </div>
         </article>
       </div>
@@ -136,13 +137,13 @@
     <div class="site-footer__inner">
       <div>
         <a class="site-footer__logo" href="index.html">Shop<span>Project</span></a>
-        <p class="site-footer__text">Учебный магазин электроники</p>
+        <p class="site-footer__text">Электроника и аксессуары</p>
       </div>
 
       <nav class="site-footer__nav" aria-label="Навигация в подвале">
         <a href="catalog.html">Каталог</a>
-        <a href="contacts.html">Контакты</a>
-        <a href="order.html">Оформить заявку</a>
+        <a href="contacts.html">Помощь</a>
+        <a href="cart.html">Корзина</a>
       </nav>
 
       <a class="to-top" href="#top">Наверх <span aria-hidden="true">↑</span></a>
@@ -155,6 +156,8 @@
 
     <h2 class="order-dialog__title" id="order-dialog-title">Оформление заявки</h2>
     <p class="order-dialog__product">Товар: <strong id="order-dialog-product">не выбран</strong></p>
+
+    <p class="order-form__note">Проверьте данные и скачайте заявку. Онлайн-отправка и оплата пока недоступны.</p>
 
     <form class="order-form" id="order-form" action="#" method="post" novalidate>
       <input id="selected-product" name="selected-product" type="hidden">
@@ -169,7 +172,7 @@
 
       <div class="order-form__field">
         <label class="order-form__label" for="order-email">E-mail <span class="order-form__required" aria-hidden="true">*</span></label>
-        <input class="order-form__input" id="order-email" name="email" type="email" placeholder="example@mail.ru" autocomplete="email" aria-describedby="order-email-error" required>
+        <input class="order-form__input" id="order-email" name="email" type="email" placeholder="name@example.com" autocomplete="email" aria-describedby="order-email-error" required>
         <p class="order-form__error" id="order-email-error" aria-live="polite"></p>
       </div>
 
@@ -205,23 +208,25 @@
       <div class="order-form__field order-form__field--checkbox">
         <label class="order-form__label">
           <input class="order-form__checkbox" id="order-agreement" name="agreement" type="checkbox" aria-describedby="order-agreement-error" required>
-          Я согласен на обработку данных <span class="order-form__required" aria-hidden="true">*</span>
+          Я проверил данные заявки <span class="order-form__required" aria-hidden="true">*</span>
         </label>
         <p class="order-form__error" id="order-agreement-error" aria-live="polite"></p>
       </div>
 
       <div class="order-form__actions">
         <button class="button button--secondary" type="button" id="close-order-dialog" data-close-dialog>Закрыть</button>
-        <button class="button button--primary" type="submit">Отправить заявку</button>
+        <button class="button button--primary" type="submit">Проверить заявку</button>
       </div>
     </form>
 
     <div class="order-dialog__success" id="order-dialog-success" hidden>
       <p class="order-dialog__success-icon" aria-hidden="true">&#10003;</p>
       <p class="order-dialog__success-title">Заявка проверена</p>
-      <p class="order-dialog__success-text">Это учебная форма, данные остаются в браузере.</p>
-      <button class="button button--primary" type="button" data-close-dialog>Готово</button>
+      <p class="order-dialog__success-text">Сохраните копию заявки. Корзина останется доступной.</p>
+      <a class="button button--primary" data-order-download download="shopproject-order.txt">Скачать заявку</a>
+      <button class="button button--secondary" type="button" data-close-dialog>Готово</button>
     </div>
   </dialog>
+  <p class="cart-notice" data-cart-notice role="status"></p>
 </body>
 </html>
