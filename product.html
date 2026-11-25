@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Карточка товара «Беспроводные наушники Pulse»: описание, характеристики, доставка, частые вопросы.">
+  <title>Беспроводные наушники Pulse – Учебный интернет-магазин</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Учебный интернет-магазин">
+  <meta property="og:description" content="Учебный frontend-проект интернет-магазина.">
+  <meta property="og:image" content="https://Tensa1ka.github.io/kr1-html-css-shop/images/preview.jpg">
+  <script type="module" src="js/product-page.mjs"></script>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main-content">К основному содержанию</a>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="site-header__logo" href="index.html">Shop<span class="site-header__logo-accent">Project</span></a>
+
+      <nav class="site-nav" aria-label="Основная навигация">
+        <ul class="site-nav__list">
+          <li class="site-nav__item">
+            <a class="site-nav__link" href="index.html">Главная</a>
+          </li>
+          <li class="site-nav__item">
+            <a class="site-nav__link" href="catalog.html">Каталог</a>
+          </li>
+          <li class="site-nav__item">
+            <a class="site-nav__link site-nav__link--active" href="product.html" aria-current="page">Товар</a>
+          </li>
+          <li class="site-nav__item">
+            <a class="site-nav__link" href="order.html">Заявка</a>
+          </li>
+          <li class="site-nav__item">
+            <a class="site-nav__link" href="contacts.html">Контакты</a>
+          </li>
+          <li class="site-nav__item">
+            <a class="site-nav__link" href="index.html#advantages">Преимущества</a>
+          </li>
+          <li class="site-nav__item">
+            <a class="site-nav__link" href="index.html#popular">Популярные товары</a>
+          </li>
+          <li class="site-nav__item">
+            <a class="site-nav__link" href="index.html#contacts">Обратная связь</a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main" id="main-content" tabindex="-1">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+      <a class="breadcrumbs__link" href="index.html">Главная</a>
+      <span class="breadcrumbs__separator" aria-hidden="true">/</span>
+      <a class="breadcrumbs__link" href="catalog.html">Каталог</a>
+      <span class="breadcrumbs__separator" aria-hidden="true">/</span>
+      <span class="breadcrumbs__current">Беспроводные наушники Pulse</span>
+    </nav>
+
+    <article class="product" data-price="5990" data-in-stock="true">
+      <div class="product__gallery">
+        <span class="product__badge product__badge--hit">Хит</span>
+        <img class="product__img" src="images/unsplash/pulse-640.webp"
+             srcset="images/unsplash/pulse-320.webp 320w, images/unsplash/pulse-640.webp 640w, images/unsplash/pulse-960.webp 960w"
+             sizes="(max-width: 640px) calc(100vw - 32px), (max-width: 1148px) calc(50vw - 40px), 534px"
+             alt="Чёрные полноразмерные наушники на жёлтом фоне" width="640" height="480">
+        <p class="product__photo-note">Фото для иллюстрации</p>
+      </div>
+
+      <div class="product__info">
+        <p class="product__category">Популярные</p>
+        <h1 class="product__title">Беспроводные наушники Pulse</h1>
+        <p class="product__sku">Артикул: GD-1001</p>
+
+        <p class="product__price"><span data-current-price>5990 руб.</span></p>
+        <p class="product__stock product__stock--available">В наличии</p>
+
+        <p class="product__description">Полноразмерные наушники с шумоподавлением и 30 часами работы.</p>
+
+        <ul class="product__features">
+          <li class="product__feature">Активное шумоподавление</li>
+          <li class="product__feature">До 30 часов без подзарядки</li>
+          <li class="product__feature">Складная конструкция и чехол</li>
+        </ul>
+
+        <div class="product__actions">
+          <a class="button button--primary" href="order.html?product=product-1">Оформить заявку</a>
+          <a class="button button--secondary" href="catalog.html">Вернуться в каталог</a>
+        </div>
+
+        <div class="product__delivery">
+          <h2 class="product__delivery-title">Доставка и оплата</h2>
+          <ul class="product__delivery-list">
+            <li class="product__delivery-item">Самовывоз – бесплатно, в день заказа</li>
+            <li class="product__delivery-item">Курьер по Москве – 300 руб., 1–2 дня</li>
+            <li class="product__delivery-item">Оплата при получении картой или наличными</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <section class="section">
+      <h2 class="section__title">Описание</h2>
+      <p>
+        Закрытые полноразмерные наушники с активным шумоподавлением: шум метро и офиса почти не слышен. Мягкие амбушюры не давят даже после нескольких часов, а 10 минут зарядки дают ещё 3 часа музыки.
+      </p>
+      <p>
+        Товар поставляется в фирменной коробке. В комплекте – кабель для зарядки,
+        инструкция на русском языке и гарантийный талон на 12 месяцев.
+      </p>
+    </section>
+
+    <section class="section" id="specs">
+      <h2 class="section__title">Характеристики</h2>
+
+      <table class="product-table">
+        <caption class="product-table__caption">Характеристики товара «Беспроводные наушники Pulse»</caption>
+        <thead>
+          <tr>
+            <th class="product-table__head" scope="col">Параметр</th>
+            <th class="product-table__head" scope="col">Значение</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th class="product-table__cell product-table__cell--label" scope="row">Категория</th>
+            <td class="product-table__cell">Популярные</td>
+          </tr>
+          <tr>
+            <th class="product-table__cell product-table__cell--label" scope="row">Артикул</th>
+            <td class="product-table__cell">GD-1001</td>
+          </tr>
+          <tr>
+            <th class="product-table__cell product-table__cell--label" scope="row">Цена</th>
+            <td class="product-table__cell">5990 руб.</td>
+          </tr>
+          <tr>
+            <th class="product-table__cell product-table__cell--label" scope="row">Наличие</th>
+            <td class="product-table__cell">В наличии</td>
+          </tr>
+          <tr>
+            <th class="product-table__cell product-table__cell--label" scope="row">Тип</th>
+            <td class="product-table__cell">Полноразмерные, закрытые</td>
+          </tr>
+          <tr>
+            <th class="product-table__cell product-table__cell--label" scope="row">Подключение</th>
+            <td class="product-table__cell">Bluetooth 5.3, кабель 3,5 мм</td>
+          </tr>
+          <tr>
+            <th class="product-table__cell product-table__cell--label" scope="row">Шумоподавление</th>
+            <td class="product-table__cell">Активное (ANC)</td>
+          </tr>
+          <tr>
+            <th class="product-table__cell product-table__cell--label" scope="row">Время работы</th>
+            <td class="product-table__cell">До 30 ч</td>
+          </tr>
+          <tr>
+            <th class="product-table__cell product-table__cell--label" scope="row">Зарядка</th>
+            <td class="product-table__cell">USB-C, 10 мин – 3 ч работы</td>
+          </tr>
+          <tr>
+            <th class="product-table__cell product-table__cell--label" scope="row">Вес</th>
+            <td class="product-table__cell">250 г</td>
+          </tr>
+          <tr>
+            <th class="product-table__cell product-table__cell--label" scope="row">Цвет</th>
+            <td class="product-table__cell">Чёрный</td>
+          </tr>
+          <tr>
+            <th class="product-table__cell product-table__cell--label" scope="row">Гарантия</th>
+            <td class="product-table__cell">12 месяцев</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="section" id="faq">
+      <h2 class="section__title">Часто задаваемые вопросы</h2>
+
+      <div class="faq">
+        <details class="faq__item">
+          <summary class="faq__question">Как оформить заказ?</summary>
+          <p class="faq__answer">Нажмите «Оформить заявку», заполните форму и отправьте её. Менеджер свяжется с вами, чтобы подтвердить заказ.</p>
+        </details>
+
+        <details class="faq__item">
+          <summary class="faq__question">Сколько стоит доставка?</summary>
+          <p class="faq__answer">Самовывоз бесплатный. Курьерская доставка по Москве стоит 300 руб. и занимает 1–2 дня.</p>
+        </details>
+
+        <details class="faq__item">
+          <summary class="faq__question">Как оплатить заказ?</summary>
+          <p class="faq__answer">Оплата производится при получении – банковской картой или наличными.</p>
+        </details>
+
+        <details class="faq__item">
+          <summary class="faq__question">Можно ли вернуть товар?</summary>
+          <p class="faq__answer">Да, в течение 14 дней, если сохранены упаковка и товарный вид.</p>
+        </details>
+
+        <details class="faq__item">
+          <summary class="faq__question">Что делать, если товара нет в наличии?</summary>
+          <p class="faq__answer">Оставьте заявку – мы сообщим, когда товар снова появится на складе.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section__title">Похожие товары</h2>
+
+      <div class="products-grid">
+        <article class="product-card">
+          <img class="product-card__img" src="images/product-2.svg" alt="Портативная колонка Wave" width="400" height="300" loading="lazy" decoding="async">
+          <p class="product-card__category">Популярные</p>
+          <h3 class="product-card__title"><a class="product-card__link" href="product-2.html">Портативная колонка Wave</a></h3>
+          <p class="product-card__description">Компактная колонка с защитой от воды и мощным звуком.</p>
+          <p class="product-card__price">3490 руб.</p>
+          <div class="product-card__actions">
+            <a class="button button--primary product-card__action" href="product-2.html">Подробнее</a>
+            <a class="button button--secondary product-card__action" href="order.html?product=product-2">Заказать</a>
+          </div>
+        </article>
+
+        <article class="product-card product-card--discount">
+          <span class="product-card__badge product-card__badge--sale">Скидка −20%</span>
+          <img class="product-card__img" src="images/unsplash/fit-s-640.webp"
+               srcset="images/unsplash/fit-s-320.webp 320w, images/unsplash/fit-s-640.webp 640w, images/unsplash/fit-s-960.webp 960w"
+               sizes="(max-width: 640px) calc(100vw - 66px), (max-width: 950px) calc(50vw - 70px), (max-width: 1148px) calc(33.33vw - 66px), 317px"
+               alt="Умные часы с чёрным ремешком и цветным экраном" width="640" height="480" loading="lazy" decoding="async">
+          <p class="product-card__category">Популярные</p>
+          <h3 class="product-card__title"><a class="product-card__link" href="product-3.html">Умные часы Fit S</a></h3>
+          <p class="product-card__description">Пульс, сон, шаги и GPS – до 10 дней без зарядки.</p>
+          <p class="product-card__price">7190 руб. <s class="product-card__old-price">8990 руб.</s></p>
+          <div class="product-card__actions">
+            <a class="button button--primary product-card__action" href="product-3.html">Подробнее</a>
+            <a class="button button--secondary product-card__action" href="order.html?product=product-3">Заказать</a>
+          </div>
+        </article>
+
+        <article class="product-card product-card--featured">
+          <span class="product-card__badge product-card__badge--hit">Хит</span>
+          <img class="product-card__img" src="images/product-8.svg" alt="Игровая гарнитура Storm" width="400" height="300" loading="lazy" decoding="async">
+          <p class="product-card__category">Популярные</p>
+          <h3 class="product-card__title"><a class="product-card__link" href="product-8.html">Игровая гарнитура Storm</a></h3>
+          <p class="product-card__description">Объёмный звук 7.1 и микрофон с шумоподавлением для игр.</p>
+          <p class="product-card__price">4490 руб.</p>
+          <div class="product-card__actions">
+            <a class="button button--primary product-card__action" href="product-8.html">Подробнее</a>
+            <a class="button button--secondary product-card__action" href="order.html?product=product-8">Заказать</a>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p class="site-footer__text">&copy; 2026 Учебный проект. Все права защищены.</p>
+    <p class="site-footer__text">Дисциплина: Фронтенд и бэкенд разработка</p>
+    <p class="site-footer__text"><a class="to-top" href="#top"><span aria-hidden="true">&uarr;</span> Наверх</a></p>
+  </footer>
+</body>
+</html>

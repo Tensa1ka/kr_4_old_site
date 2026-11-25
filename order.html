@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Форма оформления заявки на покупку товара в учебном интернет-магазине.">
+  <title>Оформление заявки – Учебный интернет-магазин</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/main.js" defer></script>
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Учебный интернет-магазин">
+  <meta property="og:description" content="Учебный frontend-проект интернет-магазина.">
+  <meta property="og:image" content="https://Tensa1ka.github.io/kr1-html-css-shop/images/preview.jpg">
+</head>
+<body id="top">
+  <a class="skip-link" href="#main-content">К основному содержанию</a>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="site-header__logo" href="index.html">Shop<span class="site-header__logo-accent">Project</span></a>
+
+      <nav class="site-nav" aria-label="Основная навигация">
+        <ul class="site-nav__list">
+          <li class="site-nav__item">
+            <a class="site-nav__link" href="index.html">Главная</a>
+          </li>
+          <li class="site-nav__item">
+            <a class="site-nav__link" href="catalog.html">Каталог</a>
+          </li>
+          <li class="site-nav__item">
+            <a class="site-nav__link" href="product.html">Товар</a>
+          </li>
+          <li class="site-nav__item">
+            <a class="site-nav__link site-nav__link--active" href="order.html" aria-current="page">Заявка</a>
+          </li>
+          <li class="site-nav__item">
+            <a class="site-nav__link" href="contacts.html">Контакты</a>
+          </li>
+          <li class="site-nav__item">
+            <a class="site-nav__link" href="index.html#advantages">Преимущества</a>
+          </li>
+          <li class="site-nav__item">
+            <a class="site-nav__link" href="index.html#popular">Популярные товары</a>
+          </li>
+          <li class="site-nav__item">
+            <a class="site-nav__link" href="index.html#contacts">Обратная связь</a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main" id="main-content" tabindex="-1">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+      <a class="breadcrumbs__link" href="index.html">Главная</a>
+      <span class="breadcrumbs__separator" aria-hidden="true">/</span>
+      <span class="breadcrumbs__current">Оформление заявки</span>
+    </nav>
+
+    <section class="section">
+      <h1 class="section__title">Оформление заявки</h1>
+      <p>Заполните форму, чтобы проверить данные учебной заявки.</p>
+
+      <p class="success-message" id="success-message" tabindex="-1" hidden>
+        Данные заявки прошли проверку. Это учебная форма, данные остаются в браузере.
+      </p>
+
+      <form class="order-form order-form--page" id="order-page-form" action="#" method="post" novalidate>
+        <p class="order-form__note">Поля, отмеченные <span class="order-form__required">*</span>, обязательны для заполнения.</p>
+
+        <fieldset class="order-form__fieldset">
+          <legend class="order-form__legend">Контактные данные</legend>
+
+          <div class="order-form__field">
+            <label class="order-form__label" for="customer-name">Имя <span class="order-form__required" aria-hidden="true">*</span></label>
+            <input class="order-form__input" id="customer-name" name="name" type="text" placeholder="Введите ваше имя" minlength="2" autocomplete="given-name" aria-describedby="customer-name-error" required>
+            <p class="order-form__error" id="customer-name-error" aria-live="polite"></p>
+          </div>
+
+          <div class="order-form__field">
+            <label class="order-form__label" for="customer-email">E-mail <span class="order-form__required" aria-hidden="true">*</span></label>
+            <input class="order-form__input" id="customer-email" name="email" type="email" placeholder="example@mail.ru" autocomplete="email" aria-describedby="customer-email-error" required>
+            <p class="order-form__error" id="customer-email-error" aria-live="polite"></p>
+          </div>
+
+          <div class="order-form__field">
+            <label class="order-form__label" for="customer-phone">Телефон <span class="order-form__required" aria-hidden="true">*</span></label>
+            <input class="order-form__input" id="customer-phone" name="phone" type="tel" placeholder="+7 (900) 000-00-00" inputmode="tel" autocomplete="tel" pattern="^\+7 \(\d{3}\) \d{3}-\d{2}-\d{2}$" aria-describedby="customer-phone-hint customer-phone-error" required>
+            <small class="order-form__hint" id="customer-phone-hint">Формат: +7 (900) 000-00-00</small>
+            <p class="order-form__error" id="customer-phone-error" aria-live="polite"></p>
+          </div>
+        </fieldset>
+
+        <fieldset class="order-form__fieldset">
+          <legend class="order-form__legend">Заказ</legend>
+
+          <div class="order-form__field">
+            <label class="order-form__label" for="order-product">Товар <span class="order-form__required" aria-hidden="true">*</span></label>
+            <select class="order-form__select" id="order-product" name="product" aria-describedby="order-product-error" required>
+              <option value="">Выберите товар</option>
+              <option value="product-1">Беспроводные наушники Pulse – 5990 руб.</option>
+              <option value="product-2">Портативная колонка Wave – 3490 руб.</option>
+              <option value="product-3">Умные часы Fit S – 7190 руб.</option>
+              <option value="product-4">Механическая клавиатура K87 – 7490 руб.</option>
+              <option value="product-5">Беспроводная мышь Glide – 1990 руб.</option>
+              <option value="product-6">Веб-камера Full HD – 3990 руб.</option>
+              <option value="product-7">Внешний аккумулятор 20 000 мА·ч – 1990 руб.</option>
+              <option value="product-8">Игровая гарнитура Storm – 4490 руб.</option>
+            </select>
+            <p class="order-form__error" id="order-product-error" aria-live="polite"></p>
+          </div>
+
+          <div class="order-form__field">
+            <label class="order-form__label" for="order-quantity">Количество</label>
+            <input class="order-form__input order-form__input--short" id="order-quantity" name="quantity" type="number" min="1" max="10" value="1" aria-describedby="order-quantity-error">
+            <p class="order-form__error" id="order-quantity-error" aria-live="polite"></p>
+          </div>
+
+          <div class="order-form__field">
+            <label class="order-form__label" for="order-comment">Комментарий</label>
+            <textarea class="order-form__textarea" id="order-comment" name="comment" rows="4" placeholder="Укажите дополнительную информацию"></textarea>
+          </div>
+        </fieldset>
+
+        <div class="order-form__field order-form__field--checkbox">
+          <label class="order-form__label">
+            <input class="order-form__checkbox" id="order-agreement" name="agreement" type="checkbox" aria-describedby="order-agreement-error" required>
+            Я согласен на обработку персональных данных <span class="order-form__required" aria-hidden="true">*</span>
+          </label>
+          <p class="order-form__error" id="order-agreement-error" aria-live="polite"></p>
+        </div>
+
+        <div class="order-form__actions">
+          <button class="button button--secondary" type="reset">Очистить</button>
+          <button class="button button--primary" type="submit">Отправить заявку</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p class="site-footer__text">&copy; 2026 Учебный проект. Все права защищены.</p>
+    <p class="site-footer__text">Дисциплина: Фронтенд и бэкенд разработка</p>
+    <p class="site-footer__text"><a class="to-top" href="#top"><span aria-hidden="true">&uarr;</span> Наверх</a></p>
+  </footer>
+</body>
+</html>

@@ -13,7 +13,7 @@
   --color-primary: #5b4bc4;
   --color-primary-dark: #4334a3;
   --color-accent: #e07a1f;
-  --color-accent-dark: #bd6210;
+  --color-accent-dark: #98450e;
   --color-border: #e3e0f0;
   --color-surface: #efedf8;
   --color-surface-accent: #e8e4fa;
@@ -150,7 +150,7 @@ a:focus-visible {
 }
 
 .site-header__logo-accent {
-  color: var(--color-accent);
+  color: var(--color-accent-dark);
 }
 
 
@@ -356,7 +356,7 @@ a:focus-visible {
    =============================== */
 .products-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-lg);
 }
 
@@ -400,7 +400,7 @@ a:focus-visible {
 
 /* Модификаторы – варианты карточки */
 .product-card--featured {
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-dark);
 }
 
 .product-card--discount {
@@ -437,7 +437,7 @@ a:focus-visible {
 }
 
 .product-card__badge--hit {
-  background-color: var(--color-accent);
+  background-color: var(--color-accent-dark);
 }
 
 .product-card__badge--sale {
@@ -523,7 +523,7 @@ a:focus-visible {
    =============================== */
 .catalog-layout {
   display: grid;
-  grid-template-columns: 260px 1fr;
+  grid-template-columns: 260px minmax(0, 1fr);
   grid-template-areas: "filters products";
   gap: var(--space-lg);
   max-width: var(--container-width);
@@ -532,6 +532,10 @@ a:focus-visible {
 
 .catalog-layout__filters {
   grid-area: filters;
+}
+
+.catalog-layout__products .products-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .catalog-layout__products {
@@ -568,6 +572,7 @@ a:focus-visible {
 }
 
 .catalog-filters__group {
+  min-inline-size: 0;
   margin: 0;
   padding: var(--space-md);
   border: 1px solid var(--color-border);
@@ -717,6 +722,7 @@ a:focus-visible {
 }
 
 .order-form__fieldset {
+  min-inline-size: 0;
   margin: 0 0 var(--space-lg);
   padding: var(--space-md) var(--space-lg) 0;
   border: 1px solid var(--color-border);
@@ -806,6 +812,7 @@ a:focus-visible {
 
 .order-form__actions {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-md);
   margin-top: var(--space-lg);
 }
@@ -829,7 +836,7 @@ a:focus-visible {
    =============================== */
 .product {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-xl);
   max-width: var(--container-width);
   margin: 0 auto var(--space-xl);
@@ -841,10 +848,17 @@ a:focus-visible {
 }
 
 .product__img {
+  display: block;
   width: 100%;
   height: auto;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
+}
+
+.product__photo-note {
+  margin: var(--space-xs) 0 0;
+  font-size: 14px;
+  color: var(--color-muted);
 }
 
 .product__badge {
@@ -859,7 +873,7 @@ a:focus-visible {
 }
 
 .product__badge--hit {
-  background-color: var(--color-accent);
+  background-color: var(--color-accent-dark);
 }
 
 .product__badge--sale {
@@ -959,6 +973,8 @@ a:focus-visible {
    =============================== */
 .product-table {
   width: 100%;
+  table-layout: fixed;
+  overflow-wrap: anywhere;
   max-width: 700px;
   border-collapse: collapse;
   background-color: var(--color-bg);
@@ -981,6 +997,10 @@ a:focus-visible {
 /* ===============================
    18. Блок faq (часто задаваемые вопросы)
    =============================== */
+.product-table__cell--label {
+  font-weight: 600;
+}
+
 .faq {
   display: grid;
   gap: var(--space-sm);
@@ -1030,14 +1050,12 @@ a:focus-visible {
    20. Блок to-top (фиксированная кнопка «Наверх»)
    =============================== */
 .to-top {
-  position: fixed;
-  right: var(--space-lg);
-  bottom: var(--space-lg);
-  z-index: 90; /* выше содержимого страницы, но ниже шапки (100) */
+  display: inline-block;
+  margin-top: var(--space-sm);
   padding: 10px 16px;
   font-weight: 700;
   color: var(--color-white);
-  background-color: var(--color-accent);
+  background-color: var(--color-accent-dark);
   text-decoration: none;
   border-radius: 999px;
   box-shadow: var(--shadow-md);
@@ -1046,11 +1064,99 @@ a:focus-visible {
 
 .to-top:hover {
   color: var(--color-white);
-  background-color: var(--color-accent-dark);
+  background-color: #7b3508;
   transform: translateY(-2px);
 }
 
 .to-top:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 3px;
+}
+
+
+/* Ссылка для перехода к контенту при навигации с клавиатуры. */
+.skip-link {
+  position: absolute;
+  top: var(--space-sm);
+  left: var(--space-sm);
+  z-index: 110;
+  padding: var(--space-sm) var(--space-md);
+  color: var(--color-white);
+  background-color: var(--color-primary-dark);
+  border-radius: var(--radius-sm);
+}
+
+.skip-link:not(:focus) {
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.skip-link:hover {
+  color: var(--color-white);
+}
+
+@media (max-width: 950px) {
+  :root {
+    --header-offset: 16px;
+  }
+
+  .site-header {
+    position: static;
+  }
+
+  .products-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .catalog-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "filters" "products";
+  }
+}
+
+@media (max-width: 640px) {
+  .site-main,
+  .site-header__inner {
+    padding: var(--space-md);
+  }
+
+  .hero {
+    padding: var(--space-lg) var(--space-md);
+  }
+
+  .hero__title {
+    font-size: clamp(1.75rem, 6vw, 2.5rem);
+    overflow-wrap: anywhere;
+  }
+
+  .products-grid,
+  .catalog-layout__products .products-grid,
+  .product {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .catalog-layout__toolbar {
+    flex-wrap: wrap;
+  }
+
+  .order-dialog {
+    padding: var(--space-md);
+    max-height: calc(100dvh - 32px);
+  }
+
+  .order-form__fieldset {
+    padding-inline: var(--space-md);
+  }
+
+  .order-form__actions .button {
+    flex: 1 1 12rem;
+  }
+
+  .product-table__head,
+  .product-table__cell {
+    padding-inline: var(--space-sm);
+  }
 }
