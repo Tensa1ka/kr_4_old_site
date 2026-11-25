@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readCart, setQuantity, getCartItems, cartTotal } from '../js/cart.mjs';
+import { readCart, setQuantity, getCartItems, cartTotal, getFileCartUrl } from '../js/cart.mjs';
 
 test('restores only purchasable products and valid quantities', () => {
   assert.deepEqual(readCart('{"product-1":2,"product-3":"3","product-5":11,"product-9":1,"other":1}'), {'product-1': 2});
@@ -28,4 +28,15 @@ test('uses current catalog prices for the total across multiple products', () =>
   assert.equal(items[0].name, 'Беспроводные наушники Pulse');
   assert.equal(items[0].quantity, 2);
   assert.equal(cartTotal(items), 15470);
+});
+
+test('carries cart state to local HTML pages without removing checkout parameters or anchors', () => {
+  const page = 'file:///shop/catalog.html';
+  const next = getFileCartUrl(page, 'order.html?source=cart#main-content', {'product-1': 2});
+  assert.equal(next.searchParams.get('source'), 'cart');
+  assert.deepEqual(readCart(next.searchParams.get('basket')), {'product-1': 2});
+  assert.equal(next.hash, '#main-content');
+  assert.equal(getFileCartUrl(page, next, {}).searchParams.has('basket'), false);
+  assert.equal(getFileCartUrl(page, 'https://yandex.ru/maps/', {'product-1': 2}), null);
+  assert.equal(getFileCartUrl(page, '../elsewhere.html', {'product-1': 2}), null);
 });

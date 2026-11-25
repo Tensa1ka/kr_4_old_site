@@ -1718,3 +1718,17 @@ a:focus-visible {
     min-height: 300px;
   }
 }
+
+
+.product-card__action--quick {
+  flex-basis: 100%;
+  min-height: 38px;
+  color: var(--color-primary);
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.product-card__action--quick:hover {
+  color: var(--color-accent-dark);
+}

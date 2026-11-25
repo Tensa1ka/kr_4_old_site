@@ -54,3 +54,18 @@ export function getCartItems(cart) {
 export function cartTotal(items) {
   return items.reduce((total, item) => total + item.price * item.quantity, 0);
 }
+
+export function getFileCartUrl(current, target, cart) {
+  const page = new URL(current);
+  const next = new URL(target, page);
+  if (page.protocol !== 'file:' || next.protocol !== 'file:' || new URL('.', page).href !== new URL('.', next).href) {
+    return null;
+  }
+
+  if (Object.keys(cart).length) {
+    next.searchParams.set('basket', JSON.stringify(cart));
+  } else {
+    next.searchParams.delete('basket');
+  }
+  return next;
+}

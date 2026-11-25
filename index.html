@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Ток и Тон — электроника и аксессуары. Наушники, колонки, умные часы и техника для работы.">
-  <title>Ток и Тон · Электроника и гаджеты</title>
+  <meta name="description" content="Circuit Lane — электроника и аксессуары. Наушники, колонки, умные часы и техника для работы.">
+  <title>Circuit Lane · Электроника и гаджеты</title>
   <link rel="stylesheet" href="css/style.css">
-  <script type="module" src="js/main.js"></script>
+  <script defer src="js/storefront.js"></script>
 
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Ток и Тон · Электроника и гаджеты">
-  <meta property="og:description" content="Ток и Тон — электроника и аксессуары. Наушники, колонки, умные часы и техника для работы.">
+  <meta property="og:title" content="Circuit Lane · Электроника и гаджеты">
+  <meta property="og:description" content="Circuit Lane — электроника и аксессуары. Наушники, колонки, умные часы и техника для работы.">
 </head>
 <body id="top">
   <a class="skip-link" href="#main-content">К основному содержанию</a>
   <header class="site-header">
     <div class="site-header__inner">
-      <a class="site-header__logo" href="index.html">Ток<span class="site-header__logo-accent"> и Тон</span></a>
+      <a class="site-header__logo" href="index.html">Circuit<span class="site-header__logo-accent"> Lane</span></a>
 
       <nav class="site-nav" aria-label="Основная навигация">
         <ul class="site-nav__list">
@@ -94,7 +94,7 @@
           <p class="product-card__price">5&nbsp;990&nbsp;₽</p>
           <div class="product-card__actions">
             <button class="button button--primary product-card__action" type="button" data-cart-add="product-1">В корзину</button>
-            <button class="button button--secondary product-card__action product-card__button" type="button" data-product="product-1">Быстрый заказ</button>
+            <a class="button button--secondary product-card__action" href="order.html?product=product-1" data-quick-order="product-1">Заказать в 1 клик</a>
           </div>
         </article>
 
@@ -109,7 +109,7 @@
           <p class="product-card__price">3&nbsp;490&nbsp;₽</p>
           <div class="product-card__actions">
             <button class="button button--primary product-card__action" type="button" data-cart-add="product-2">В корзину</button>
-            <button class="button button--secondary product-card__action product-card__button" type="button" data-product="product-2">Быстрый заказ</button>
+            <a class="button button--secondary product-card__action" href="order.html?product=product-2" data-quick-order="product-2">Заказать в 1 клик</a>
           </div>
         </article>
 
@@ -125,7 +125,7 @@
           <p class="product-card__price">7&nbsp;190&nbsp;₽ <s class="product-card__old-price">8&nbsp;990&nbsp;₽</s></p>
           <div class="product-card__actions">
             <button class="button button--primary product-card__action" type="button" data-cart-add="product-3">В корзину</button>
-            <button class="button button--secondary product-card__action product-card__button" type="button" data-product="product-3">Быстрый заказ</button>
+            <a class="button button--secondary product-card__action" href="order.html?product=product-3" data-quick-order="product-3">Заказать в 1 клик</a>
           </div>
         </article>
       </div>
@@ -136,9 +136,9 @@
   <footer class="site-footer" id="contacts">
     <div class="site-footer__inner">
       <div>
-        <a class="site-footer__logo" href="index.html">Ток<span> и Тон</span></a>
+        <a class="site-footer__logo" href="index.html">Circuit<span> Lane</span></a>
         <p class="site-footer__text">Электроника и аксессуары</p>
-        <p class="site-footer__text">&copy; 2026 Ток и Тон. Все права защищены.</p>
+        <p class="site-footer__text">&copy; 2026 Circuit Lane. Все права защищены.</p>
       </div>
 
       <nav class="site-footer__nav" aria-label="Навигация в подвале">
@@ -150,84 +150,6 @@
       <a class="to-top" href="#top">Наверх <span aria-hidden="true">↑</span></a>
     </div>
   </footer>
-
-
-  <dialog class="order-dialog" id="order-dialog" aria-labelledby="order-dialog-title">
-    <button class="order-dialog__close" type="button" aria-label="Закрыть окно" data-close-dialog>&times;</button>
-
-    <h2 class="order-dialog__title" id="order-dialog-title">Оформление заявки</h2>
-    <p class="order-dialog__product">Товар: <strong id="order-dialog-product">не выбран</strong></p>
-
-    <p class="order-form__note">Проверьте данные и скачайте заявку. Онлайн-отправка и оплата пока недоступны.</p>
-
-    <form class="order-form" id="order-form" action="#" method="post" novalidate>
-      <input id="selected-product" name="selected-product" type="hidden">
-
-      <p class="order-form__note">Поля, отмеченные <span class="order-form__required">*</span>, обязательны для заполнения.</p>
-
-      <div class="order-form__field">
-        <label class="order-form__label" for="order-name">Имя <span class="order-form__required" aria-hidden="true">*</span></label>
-        <input class="order-form__input" id="order-name" name="name" type="text" placeholder="Введите ваше имя" minlength="2" autocomplete="given-name" aria-describedby="order-name-error" required>
-        <p class="order-form__error" id="order-name-error" aria-live="polite"></p>
-      </div>
-
-      <div class="order-form__field">
-        <label class="order-form__label" for="order-email">E-mail <span class="order-form__required" aria-hidden="true">*</span></label>
-        <input class="order-form__input" id="order-email" name="email" type="email" placeholder="name@example.com" autocomplete="email" aria-describedby="order-email-error" required>
-        <p class="order-form__error" id="order-email-error" aria-live="polite"></p>
-      </div>
-
-      <div class="order-form__field">
-        <label class="order-form__label" for="order-phone">Телефон <span class="order-form__required" aria-hidden="true">*</span></label>
-        <input class="order-form__input" id="order-phone" name="phone" type="tel" placeholder="+7 (900) 000-00-00" inputmode="tel" autocomplete="tel" pattern="^\+7 \(\d{3}\) \d{3}-\d{2}-\d{2}$" aria-describedby="order-phone-hint order-phone-error" required>
-        <small class="order-form__hint" id="order-phone-hint">Формат: +7 (900) 000-00-00</small>
-        <p class="order-form__error" id="order-phone-error" aria-live="polite"></p>
-      </div>
-
-      <div class="order-form__field">
-        <label class="order-form__label" for="order-date">Дата связи</label>
-        <input class="order-form__input order-form__input--short" id="order-date" name="date" type="date" aria-describedby="order-date-error">
-        <p class="order-form__error" id="order-date-error" aria-live="polite"></p>
-      </div>
-
-      <div class="order-form__field">
-        <label class="order-form__label" for="order-topic">Тема заявки <span class="order-form__required" aria-hidden="true">*</span></label>
-        <select class="order-form__select" id="order-topic" name="topic" aria-describedby="order-topic-error" required>
-          <option value="">Выберите тему</option>
-          <option value="product">Заказ товара</option>
-          <option value="consultation">Консультация</option>
-          <option value="delivery">Доставка</option>
-        </select>
-        <p class="order-form__error" id="order-topic-error" aria-live="polite"></p>
-      </div>
-
-      <div class="order-form__field">
-        <label class="order-form__label" for="order-comment">Комментарий</label>
-        <textarea class="order-form__textarea" id="order-comment" name="comment" rows="4" placeholder="Укажите дополнительную информацию"></textarea>
-      </div>
-
-      <div class="order-form__field order-form__field--checkbox">
-        <label class="order-form__label">
-          <input class="order-form__checkbox" id="order-agreement" name="agreement" type="checkbox" aria-describedby="order-agreement-error" required>
-          Я проверил данные заявки <span class="order-form__required" aria-hidden="true">*</span>
-        </label>
-        <p class="order-form__error" id="order-agreement-error" aria-live="polite"></p>
-      </div>
-
-      <div class="order-form__actions">
-        <button class="button button--secondary" type="button" id="close-order-dialog" data-close-dialog>Закрыть</button>
-        <button class="button button--primary" type="submit">Проверить заявку</button>
-      </div>
-    </form>
-
-    <div class="order-dialog__success" id="order-dialog-success" hidden>
-      <p class="order-dialog__success-icon" aria-hidden="true">&#10003;</p>
-      <p class="order-dialog__success-title">Заявка проверена</p>
-      <p class="order-dialog__success-text">Сохраните копию заявки. Корзина останется доступной.</p>
-      <a class="button button--primary" data-order-download download="tok-i-ton-order.txt">Скачать заявку</a>
-      <button class="button button--secondary" type="button" data-close-dialog>Готово</button>
-    </div>
-  </dialog>
   <p class="cart-notice" data-cart-notice role="status"></p>
 </body>
 </html>

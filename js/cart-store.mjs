@@ -1,11 +1,39 @@
-import { MAX_QUANTITY, getCartItems, readCart, setQuantity } from './cart.mjs';
+import { MAX_QUANTITY, getCartItems, getFileCartUrl, readCart, setQuantity } from './cart.mjs';
 
 const storageKey = 'shopproject-cart-v1';
 const count = document.querySelector('[data-cart-count]');
 const notice = document.querySelector('[data-cart-notice]');
+const localFile = window.location.protocol === 'file:';
+let fileCart = localFile ? readCart(new URLSearchParams(window.location.search).get('basket')) : null;
 let noticeTimer;
 
+function carryFileCart(event) {
+  const link = event.target.closest('a[href]');
+  if (!link) return;
+  const target = getFileCartUrl(window.location.href, link.href, fileCart);
+  if (target) link.href = target.href;
+}
+
+if (localFile) {
+  // Browsers may isolate file:// storage for each HTML file. Carry SKUs and quantities between pages.
+  document.addEventListener('click', carryFileCart, true);
+  document.addEventListener('auxclick', carryFileCart, true);
+  const filters = document.querySelector('.catalog-filters__form');
+  if (filters) {
+    const basket = document.createElement('input');
+    basket.name = 'basket';
+    basket.type = 'hidden';
+    filters.append(basket);
+    filters.addEventListener('submit', () => {
+      basket.value = JSON.stringify(fileCart);
+      basket.disabled = !Object.keys(fileCart).length;
+    });
+  }
+}
+
 export function loadCart() {
+  if (localFile) return fileCart;
+
   try {
     return readCart(localStorage.getItem(storageKey));
   } catch {
@@ -26,6 +54,18 @@ function updateCount(cart) {
 }
 
 export function saveCart(cart) {
+  if (localFile) {
+    fileCart = cart;
+    const next = getFileCartUrl(window.location.href, window.location.href, cart);
+    try {
+      history.replaceState(history.state, '', next);
+    } catch {
+      // Link navigation still carries the cart in browsers that restrict file:// history.
+    }
+    updateCount(cart);
+    return true;
+  }
+
   try {
     localStorage.setItem(storageKey, JSON.stringify(cart));
   } catch {

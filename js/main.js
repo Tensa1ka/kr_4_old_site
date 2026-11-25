@@ -1,30 +1,27 @@
-import { cartTotal, getCartItems } from './cart.mjs';
+import { MAX_QUANTITY, cartTotal, getCartItems } from './cart.mjs';
 import { loadCart, onCartStorageChange } from './cart-store.mjs';
 import { formatPrice } from './product.mjs';
+import orderDialogTemplate from './order-dialog.html';
 
 function setDownload(link, fields, items) {
   if (link.hasAttribute('href')) {
     URL.revokeObjectURL(link.href);
   }
   const lines = [
-    'Ток и Тон — черновик заявки',
+    'Circuit Lane — черновик заявки',
     '',
     ...items.map(item => `${item.name} × ${item.quantity} — ${formatPrice(item.price * item.quantity)}`),
     `Сумма товаров: ${formatPrice(cartTotal(items))}`,
     '',
     `Имя: ${fields.get('name')}`,
-    `E-mail: ${fields.get('email')}`,
     `Телефон: ${fields.get('phone')}`,
   ];
-  for (const [key, label] of [['date', 'Дата связи'], ['topic', 'Тема'], ['comment', 'Комментарий']]) {
+  for (const [key, label] of [['email', 'E-mail'], ['comment', 'Комментарий']]) {
     const value = fields.get(key);
     if (value) lines.push(`${label}: ${value}`);
   }
   link.href = URL.createObjectURL(new Blob([lines.join('\n') + '\n'], { type: 'text/plain;charset=utf-8' }));
 }
-
-// Скрипт подключён на главной (модальное окно) и на странице заявки,
-// поэтому перед работой с элементом проверяем, что он есть на странице.
 
 // ===============================
 // 1. Проверка полей формы с понятными сообщениями об ошибках
@@ -33,6 +30,10 @@ function setDownload(link, fields, items) {
 // Возвращает текст ошибки для поля или пустую строку, если поле заполнено верно.
 function getErrorText(field) {
   const validity = field.validity;
+
+  if (field.id === 'order-phone' && field.value && !/^(?:7|8)\d{10}$/.test(field.value.replace(/\D/g, ''))) {
+    return 'Введите номер из 11 цифр, начиная с +7 или 8.';
+  }
 
   if (validity.valid) {
     return '';
@@ -140,56 +141,67 @@ function setupForm(form, onSuccess) {
 }
 
 // ===============================
-// 2. Модальное окно заявки (главная страница)
+// 2. Заказ в один клик
 // ===============================
-const orderDialog = document.getElementById('order-dialog');
+if (typeof HTMLDialogElement !== 'undefined' && document.querySelector('[data-quick-order]')) {
+  document.body.insertAdjacentHTML('beforeend', orderDialogTemplate);
+  const dialog = document.getElementById('order-dialog');
+  const form = document.getElementById('order-form');
+  const success = document.getElementById('order-dialog-success');
+  const download = success.querySelector('[data-order-download]');
+  const productName = document.getElementById('order-dialog-product');
+  const quantity = document.getElementById('quick-quantity');
+  const total = form.querySelector('[data-quick-total]');
+  let productId;
 
-if (orderDialog) {
-  const orderForm = document.getElementById('order-form');
-  const orderButtons = document.querySelectorAll('.product-card__button');
-  const closeButtons = orderDialog.querySelectorAll('[data-close-dialog]');
-  const selectedProductInput = document.getElementById('selected-product');
-  const dialogProduct = document.getElementById('order-dialog-product');
-  const dialogSuccess = document.getElementById('order-dialog-success');
+  for (let value = 1; value <= MAX_QUANTITY; value += 1) {
+    quantity.options.add(new Option(value, value));
+  }
 
-  // Открываем окно: подставляем товар, показываем чистую форму.
-  orderButtons.forEach((button) => {
-    button.addEventListener('click', () => {
-      const product = getCartItems({ [button.dataset.product]: 1 })[0];
-      orderForm.reset();
-      selectedProductInput.value = product.id;
-      dialogProduct.textContent = product.name;
-      orderForm.hidden = false;
-      dialogSuccess.hidden = true;
+  const selectedItems = () => getCartItems({ [productId]: Number(quantity.value) });
 
-      orderDialog.showModal();
-    });
+  function updateTotal() {
+    total.textContent = `Сумма товаров: ${formatPrice(cartTotal(selectedItems()))}`;
+  }
+
+  document.addEventListener('click', event => {
+    const trigger = event.target.closest('a[data-quick-order]');
+    if (!trigger || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+
+    event.preventDefault();
+    productId = trigger.dataset.quickOrder;
+    form.reset();
+    productName.textContent = selectedItems()[0].name;
+    updateTotal();
+    form.hidden = false;
+    success.hidden = true;
+    dialog.showModal();
   });
 
-  // Все кнопки с атрибутом data-close-dialog закрывают окно.
-  closeButtons.forEach((button) => {
-    button.addEventListener('click', () => {
-      orderDialog.close();
-    });
+  quantity.addEventListener('change', updateTotal);
+  dialog.addEventListener('click', event => {
+    if (event.target.closest('[data-close-dialog]')) {
+      dialog.close();
+      return;
+    }
+    if (event.target === dialog) {
+      const { left, right, top, bottom } = dialog.getBoundingClientRect();
+      if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) {
+        dialog.close();
+      }
+    }
   });
-
-  // Закрываем окно по клику на затемнённый фон вокруг него.
-  orderDialog.addEventListener('click', (event) => {
-    if (event.target === orderDialog) {
-      orderDialog.close();
+  dialog.addEventListener('close', () => {
+    if (download.hasAttribute('href')) {
+      URL.revokeObjectURL(download.href);
+      download.removeAttribute('href');
     }
   });
 
-  setupForm(orderForm, fields => {
-    const download = dialogSuccess.querySelector('[data-order-download]');
-    const products = getCartItems({ [selectedProductInput.value]: 1 });
-    if (fields.get('topic')) {
-      const topic = orderForm.elements.namedItem('topic');
-      fields.set('topic', topic.selectedOptions[0].textContent);
-    }
-    setDownload(download, fields, products);
-    orderForm.hidden = true;
-    dialogSuccess.hidden = false;
+  setupForm(form, fields => {
+    setDownload(download, fields, selectedItems());
+    form.hidden = true;
+    success.hidden = false;
     download.focus();
   });
 }
