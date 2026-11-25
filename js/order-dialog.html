@@ -23,6 +23,13 @@
     </div>
 
     <div class="order-form__field">
+      <label class="order-form__label" for="order-email">E-mail (необязательно)</label>
+      <input class="order-form__input" id="order-email" name="email" type="email" placeholder="name@example.com"
+             autocomplete="email" aria-describedby="order-email-error">
+      <p class="order-form__error order-form__error--reserved" id="order-email-error" aria-live="polite"></p>
+    </div>
+
+    <div class="order-form__field">
       <label class="order-form__label" for="quick-quantity">Количество</label>
       <select class="order-form__select order-form__input--short" id="quick-quantity" name="quantity"></select>
     </div>

@@ -9,6 +9,9 @@ const inventory = {
   'product-6': { name: 'Веб-камера Full HD', price: 3990, photo: 'pexels/webcam', page: 'product-6.html' },
   'product-7': { name: 'Внешний аккумулятор 20 000 мА·ч', price: 1990, photo: 'pexels/power', page: 'product-7.html' },
   'product-8': { name: 'Игровая гарнитура Storm', price: 4490, photo: 'pexels/storm', page: 'product-8.html' },
+  'product-10': { name: 'TWS-наушники Loop', price: 4290, photo: 'pexels/loop', page: 'product-10.html' },
+  'product-11': { name: 'USB-C хаб Dock 6', price: 3190, photo: 'pexels/dock-6', page: 'product-11.html' },
+  'product-12': { name: 'Сетевое зарядное устройство Volt 30', price: 1690, photo: 'pexels/volt-30', page: 'product-12.html' },
 };
 
 function validQuantity(quantity) {
