@@ -777,18 +777,23 @@ a:focus-visible {
   outline-offset: 2px;
 }
 
-/* Текст ошибки под полем; пустой блок не занимает места */
+/* Текст ошибки под полем. */
 .order-form__error {
   margin: var(--space-xs) 0 0;
   font-size: 14px;
   color: var(--color-danger);
 }
 
-.order-form__error:empty {
+.order-form__error:empty:not(.order-form__error--reserved) {
   display: none;
 }
 
-.order-form__error::before {
+/* Ошибка количества появляется при уходе с поля. Сохраняем позицию следующих элементов. */
+.order-form__error--reserved {
+  min-block-size: 1lh;
+}
+
+.order-form__error:not(:empty)::before {
   content: "⚠ ";
 }
 
@@ -1149,6 +1154,10 @@ a:focus-visible {
 
   .order-form__fieldset {
     padding-inline: var(--space-md);
+  }
+
+  .order-form__error--reserved {
+    min-block-size: 2lh;
   }
 
   .order-form__actions .button {
