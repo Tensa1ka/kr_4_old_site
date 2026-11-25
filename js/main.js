@@ -7,7 +7,7 @@ function setDownload(link, fields, items) {
     URL.revokeObjectURL(link.href);
   }
   const lines = [
-    'ShopProject — черновик заявки',
+    'Ток и Тон — черновик заявки',
     '',
     ...items.map(item => `${item.name} × ${item.quantity} — ${formatPrice(item.price * item.quantity)}`),
     `Сумма товаров: ${formatPrice(cartTotal(items))}`,

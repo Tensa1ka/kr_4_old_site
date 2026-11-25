@@ -42,14 +42,16 @@ let count = 0;
 
 for (const card of products) {
   const price = getPrice(card);
+  const available = card.dataset.inStock === 'true';
+  const collection = !available && card.dataset.category === 'sale' ? '' : card.dataset.category;
   const searchable = [
     card.querySelector('.product-card__title').textContent,
     card.querySelector('.product-card__description').textContent,
   ].join(' ').toLocaleLowerCase('ru');
 
   const matches = (!type || card.dataset.type === type)
-    && (!selectedCategories.length || selectedCategories.includes(card.dataset.category))
-    && (!inStock || card.dataset.inStock === 'true')
+    && (!selectedCategories.length || selectedCategories.includes(collection))
+    && (!inStock || available)
     && (Number.isNaN(minimum) || price >= minimum)
     && (Number.isNaN(maximum) || price <= maximum)
     && searchable.includes(query);
