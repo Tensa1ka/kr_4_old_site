@@ -64,7 +64,11 @@
 
     <article class="product" data-price="1990" data-in-stock="true">
       <div class="product__gallery">
-        <img class="product__img" src="images/product-5.svg" alt="Беспроводная мышь Glide" width="400" height="300">
+        <img class="product__img" src="images/unsplash/glide-640.webp"
+             srcset="images/unsplash/glide-320.webp 320w, images/unsplash/glide-640.webp 640w, images/unsplash/glide-960.webp 960w"
+             sizes="(max-width: 640px) calc(100vw - 32px), (max-width: 1148px) calc(50vw - 40px), 534px"
+             alt="Белая компьютерная мышь на светлом фоне" width="640" height="480">
+        <p class="product__photo-note">Фото для иллюстрации</p>
       </div>
 
       <div class="product__info">
@@ -227,7 +231,10 @@
 
         <article class="product-card product-card--new">
           <span class="product-card__badge product-card__badge--new">Новинка</span>
-          <img class="product-card__img" src="images/product-6.svg" alt="Веб-камера Full HD" width="400" height="300" loading="lazy" decoding="async">
+          <img class="product-card__img" src="images/pexels/webcam-640.webp"
+               srcset="images/pexels/webcam-320.webp 320w, images/pexels/webcam-640.webp 640w, images/pexels/webcam-960.webp 960w"
+               sizes="(max-width: 640px) calc(100vw - 66px), (max-width: 950px) calc(50vw - 70px), (max-width: 1148px) calc(33.33vw - 66px), 317px"
+               alt="Чёрная веб-камера, закреплённая над экраном ноутбука" width="640" height="480" loading="lazy" decoding="async">
           <p class="product-card__category">Новинки</p>
           <h3 class="product-card__title"><a class="product-card__link" href="product-6.html">Веб-камера Full HD</a></h3>
           <p class="product-card__description">Чёткое видео 1080p и стереомикрофон для звонков и учёбы.</p>

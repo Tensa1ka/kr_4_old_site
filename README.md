@@ -26,13 +26,20 @@
 
 ### Фотографии
 
-Для вымышленных моделей фотографии служат иллюстрациями. В каталоге и карточках пользователю подбирается WebP подходящей ширины из локальных файлов. Остальные товары представлены исходными масштабируемыми SVG.
+Для вымышленных моделей фотографии служат иллюстрациями. В каталоге и карточках пользователю подбирается WebP подходящей ширины из локальных файлов.
 
 - Pulse — [оригинал на Unsplash](https://images.unsplash.com/photo-1505740420928-5e560c06d30e).
 - Fit S — [оригинал на Unsplash](https://images.unsplash.com/photo-1546868871-7041f2a55e12).
 - K87 — [оригинал на Unsplash](https://images.unsplash.com/photo-1618384887929-16ec33fab9ef).
 
-[Лицензия Unsplash](https://unsplash.com/license).
+- Wave — [оригинал на Unsplash](https://images.unsplash.com/photo-1608043152269-423dbba4e7e1).
+- Glide — [оригинал на Unsplash](https://images.unsplash.com/photo-1527814050087-3793815479db).
+- Веб-камера Full HD — [оригинал на Pexels](https://www.pexels.com/photo/modern-video-camera-hanging-on-display-of-laptop-7172701/).
+- Внешний аккумулятор — [оригинал на Pexels](https://www.pexels.com/photo/smartphone-charging-with-power-bank-on-wooden-surface-37475662/).
+- Storm — [оригинал на Pexels](https://www.pexels.com/photo/gaming-headset-on-curved-monitor-display-28993053/).
+- Зарядная станция — [оригинал на Pexels](https://www.pexels.com/photo/top-view-of-an-iphone-lying-on-an-inductive-charger-15921116/).
+
+[Лицензия Unsplash](https://unsplash.com/license) · [Лицензия Pexels](https://www.pexels.com/license/).
 
 ## Структура проекта
 
@@ -43,7 +50,7 @@
 - `contacts.html` – контактная информация;
 - `css/style.css` – файл стилей;
 - `js/main.js` – файл JavaScript;
-- `images/` – изображения товаров (SVG);
+- `images/` – фотографии товаров (WebP);
 - `README.md` – описание проекта;
 - `.gitignore` – список файлов, исключённых из Git;
 - `sitemap.xml` – простая карта сайта;
@@ -63,7 +70,7 @@
 - Игровая гарнитура Storm – 4490 руб. (Популярные)
 - Зарядная станция 3 в 1 – 3290 руб. (Распродажа)
 
-У каждого товара своя страница с описанием, характеристиками и картинкой (SVG в папке `images/`).
+У каждого товара своя страница с описанием, характеристиками и фотографией из папки `images/`.
 
 ## Используемые технологии
 
