@@ -4,11 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Каталог электроники и гаджетов: наушники, колонки, умные часы, клавиатуры и аксессуары.">
-  <title>Каталог товаров – Учебный интернет-магазин</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap">
+  <title>Каталог товаров · ShopProject</title>
   <link rel="stylesheet" href="css/style.css">
+  <script src="js/catalog.js" defer></script>
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="Учебный интернет-магазин">
@@ -23,32 +21,13 @@
 
       <nav class="site-nav" aria-label="Основная навигация">
         <ul class="site-nav__list">
-          <li class="site-nav__item">
-            <a class="site-nav__link" href="index.html">Главная</a>
-          </li>
-          <li class="site-nav__item">
-            <a class="site-nav__link site-nav__link--active" href="catalog.html" aria-current="page">Каталог</a>
-          </li>
-          <li class="site-nav__item">
-            <a class="site-nav__link" href="product.html">Товар</a>
-          </li>
-          <li class="site-nav__item">
-            <a class="site-nav__link" href="order.html">Заявка</a>
-          </li>
-          <li class="site-nav__item">
-            <a class="site-nav__link" href="contacts.html">Контакты</a>
-          </li>
-          <li class="site-nav__item">
-            <a class="site-nav__link" href="index.html#advantages">Преимущества</a>
-          </li>
-          <li class="site-nav__item">
-            <a class="site-nav__link" href="index.html#popular">Популярные товары</a>
-          </li>
-          <li class="site-nav__item">
-            <a class="site-nav__link" href="index.html#contacts">Обратная связь</a>
-          </li>
+          <li><a class="site-nav__link" href="index.html">Главная</a></li>
+          <li><a class="site-nav__link site-nav__link--active" href="catalog.html" aria-current="page">Каталог</a></li>
+          <li><a class="site-nav__link" href="contacts.html">Контакты</a></li>
         </ul>
       </nav>
+
+      <a class="site-header__order" href="order.html">Оформить заявку</a>
     </div>
   </header>
 
@@ -59,210 +38,222 @@
       <span class="breadcrumbs__current">Каталог</span>
     </nav>
 
-    <section class="section">
-      <h1 class="section__title">Каталог товаров</h1>
-      <p>
-        В каталоге – наушники, колонки, умные часы, клавиатуры и другие гаджеты:
-        популярные модели, новинки и товары со скидкой. Используйте фильтры, чтобы выбрать
-        категорию и диапазон цен.
-      </p>
+    <section class="section page-intro">
+      <h1 class="section__title">Каталог</h1>
+      <p>Аудио, умные часы и аксессуары для работы и зарядки.</p>
     </section>
 
-    <section class="catalog-layout">
+    <div class="catalog-layout">
       <aside class="catalog-filters catalog-layout__filters">
-        <h2 class="catalog-filters__title">Фильтры</h2>
+        <details class="catalog-filters__disclosure" open>
+          <summary class="catalog-filters__title">Фильтры</summary>
 
-        <form class="catalog-filters__form" action="#" method="get">
-          <fieldset class="catalog-filters__group">
-            <legend class="catalog-filters__legend">Категория</legend>
+          <form class="catalog-filters__form" action="catalog.html" method="get">
+            <div class="catalog-filters__field">
+              <label for="catalog-search">Поиск</label>
+              <input class="catalog-filters__input" id="catalog-search" name="q" type="search" placeholder="Название или модель">
+            </div>
 
-            <label class="catalog-filters__label">
-              <input type="checkbox" name="category" value="all">
-              Все товары (9)
-            </label>
+            <div class="catalog-filters__field">
+              <label for="catalog-type">Категория</label>
+              <select class="catalog-filters__input" id="catalog-type" name="type">
+                <option value="">Все категории</option>
+                <option value="audio">Аудио</option>
+                <option value="wearables">Умные часы</option>
+                <option value="work">Для работы</option>
+                <option value="power">Зарядка</option>
+              </select>
+            </div>
 
-            <label class="catalog-filters__label">
-              <input type="checkbox" name="category" value="popular">
-              Популярные (4)
-            </label>
+            <fieldset class="catalog-filters__group">
+              <legend class="catalog-filters__legend">Подборки</legend>
+              <label class="catalog-filters__check"><input type="checkbox" name="category" value="popular"> Популярные</label>
+              <label class="catalog-filters__check"><input type="checkbox" name="category" value="new"> Новинки</label>
+              <label class="catalog-filters__check"><input type="checkbox" name="category" value="sale"> Распродажа</label>
+            </fieldset>
 
-            <label class="catalog-filters__label">
-              <input type="checkbox" name="category" value="new">
-              Новинки (3)
-            </label>
+            <fieldset class="catalog-filters__group">
+              <legend class="catalog-filters__legend">Цена, ₽</legend>
+              <div class="catalog-filters__price">
+                <div>
+                  <label for="price-from">От</label>
+                  <input class="catalog-filters__input" id="price-from" name="price-from" type="number" min="0" placeholder="1990">
+                </div>
+                <div>
+                  <label for="price-to">До</label>
+                  <input class="catalog-filters__input" id="price-to" name="price-to" type="number" min="0" placeholder="7490">
+                </div>
+              </div>
+            </fieldset>
 
-            <label class="catalog-filters__label">
-              <input type="checkbox" name="category" value="sale">
-              Распродажа (2)
-            </label>
-          </fieldset>
+            <label class="catalog-filters__check"><input type="checkbox" name="in-stock" value="yes"> Только в наличии</label>
 
-          <fieldset class="catalog-filters__group">
-            <legend class="catalog-filters__legend">Цена, руб.</legend>
+            <div class="catalog-filters__field">
+              <label for="catalog-sort">Сортировка</label>
+              <select class="catalog-filters__input" id="catalog-sort" name="sort">
+                <option value="">По умолчанию</option>
+                <option value="price-asc">Сначала дешевле</option>
+                <option value="price-desc">Сначала дороже</option>
+              </select>
+            </div>
 
-            <label class="catalog-filters__label" for="price-from">От</label>
-            <input class="catalog-filters__input" id="price-from" name="price-from" type="number" min="0" placeholder="1990">
-
-            <label class="catalog-filters__label" for="price-to">До</label>
-            <input class="catalog-filters__input" id="price-to" name="price-to" type="number" min="0" placeholder="7490">
-          </fieldset>
-
-          <fieldset class="catalog-filters__group">
-            <legend class="catalog-filters__legend">Наличие</legend>
-
-            <label class="catalog-filters__label">
-              <input type="checkbox" name="in-stock" value="yes">
-              Только в наличии
-            </label>
-          </fieldset>
-
-          <button class="button button--primary" type="submit">Применить</button>
-        </form>
+            <button class="button button--primary" type="submit">Применить</button>
+            <a class="catalog-filters__reset" href="catalog.html">Сбросить фильтры</a>
+          </form>
+        </details>
       </aside>
 
-      <section class="catalog-layout__products">
+      <section class="catalog-layout__products" aria-labelledby="catalog-results">
         <div class="catalog-layout__toolbar">
-          <h2 class="section__title">Список товаров</h2>
-          <p class="catalog-layout__count">Найдено товаров: 9</p>
+          <h2 class="section__title" id="catalog-results">Товары</h2>
+          <div class="catalog-layout__summary">
+            <p class="catalog-layout__count">Найдено товаров: 9</p>
+            <a class="catalog-layout__reset" href="catalog.html" hidden>Сбросить фильтры</a>
+          </div>
+        </div>
+
+        <div class="catalog-layout__empty" hidden>
+          <p>По этим параметрам товаров нет. Измените запрос или уберите фильтры.</p>
+          <a class="button button--secondary" href="catalog.html">Показать все товары</a>
         </div>
 
         <div class="products-grid">
-          <article class="product-card product-card--featured">
+          <article class="product-card product-card--featured" data-type="audio" data-category="popular" data-price="5990" data-in-stock="true">
             <span class="product-card__badge product-card__badge--hit">Хит</span>
             <img class="product-card__img" src="images/unsplash/pulse-640.webp"
                  srcset="images/unsplash/pulse-320.webp 320w, images/unsplash/pulse-640.webp 640w, images/unsplash/pulse-960.webp 960w"
-                 sizes="(max-width: 640px) calc(100vw - 66px), (max-width: 950px) calc(50vw - 70px), (max-width: 1148px) calc(50vw - 212px), 362px"
-                 alt="Чёрные полноразмерные наушники на жёлтом фоне" width="640" height="480" loading="lazy" decoding="async">
+                 sizes="(max-width: 640px) calc(100vw - 66px), (max-width: 950px) calc(50vw - 70px), (max-width: 1150px) calc(50vw - 218px), (max-width: 1312px) calc(33.33vw - 162px), 276px"
+                 alt="Чёрные полноразмерные наушники на жёлтом фоне" width="640" height="480">
             <p class="product-card__category">Популярные</p>
             <h3 class="product-card__title"><a class="product-card__link" href="product.html">Беспроводные наушники Pulse</a></h3>
             <p class="product-card__description">Полноразмерные наушники с шумоподавлением и 30 часами работы.</p>
-            <p class="product-card__price">5990 руб.</p>
+            <p class="product-card__price">5&nbsp;990&nbsp;₽</p>
             <div class="product-card__actions">
               <a class="button button--primary product-card__action" href="product.html">Подробнее</a>
               <a class="button button--secondary product-card__action" href="order.html?product=product-1">Заказать</a>
             </div>
           </article>
 
-          <article class="product-card">
+          <article class="product-card" data-type="audio" data-category="popular" data-price="3490" data-in-stock="true">
             <img class="product-card__img" src="images/unsplash/wave-640.webp"
                  srcset="images/unsplash/wave-320.webp 320w, images/unsplash/wave-640.webp 640w, images/unsplash/wave-960.webp 960w"
-                 sizes="(max-width: 640px) calc(100vw - 66px), (max-width: 950px) calc(50vw - 70px), (max-width: 1148px) calc(50vw - 212px), 362px"
-                 alt="Чёрная цилиндрическая колонка на деревянной поверхности" width="640" height="480" loading="lazy" decoding="async">
+                 sizes="(max-width: 640px) calc(100vw - 66px), (max-width: 950px) calc(50vw - 70px), (max-width: 1150px) calc(50vw - 218px), (max-width: 1312px) calc(33.33vw - 162px), 276px"
+                 alt="Чёрная цилиндрическая колонка на деревянной поверхности" width="640" height="480">
             <p class="product-card__category">Популярные</p>
             <h3 class="product-card__title"><a class="product-card__link" href="product-2.html">Портативная колонка Wave</a></h3>
             <p class="product-card__description">Компактная колонка с защитой от воды и мощным звуком.</p>
-            <p class="product-card__price">3490 руб.</p>
+            <p class="product-card__price">3&nbsp;490&nbsp;₽</p>
             <div class="product-card__actions">
               <a class="button button--primary product-card__action" href="product-2.html">Подробнее</a>
               <a class="button button--secondary product-card__action" href="order.html?product=product-2">Заказать</a>
             </div>
           </article>
 
-          <article class="product-card product-card--discount">
+          <article class="product-card product-card--discount" data-type="wearables" data-category="popular" data-price="7190" data-in-stock="true">
             <span class="product-card__badge product-card__badge--sale">Скидка −20%</span>
             <img class="product-card__img" src="images/unsplash/fit-s-640.webp"
                  srcset="images/unsplash/fit-s-320.webp 320w, images/unsplash/fit-s-640.webp 640w, images/unsplash/fit-s-960.webp 960w"
-                 sizes="(max-width: 640px) calc(100vw - 66px), (max-width: 950px) calc(50vw - 70px), (max-width: 1148px) calc(50vw - 212px), 362px"
-                 alt="Умные часы с чёрным ремешком и цветным экраном" width="640" height="480" loading="lazy" decoding="async">
+                 sizes="(max-width: 640px) calc(100vw - 66px), (max-width: 950px) calc(50vw - 70px), (max-width: 1150px) calc(50vw - 218px), (max-width: 1312px) calc(33.33vw - 162px), 276px"
+                 alt="Умные часы с чёрным ремешком и цветным экраном" width="640" height="480">
             <p class="product-card__category">Популярные</p>
             <h3 class="product-card__title"><a class="product-card__link" href="product-3.html">Умные часы Fit S</a></h3>
             <p class="product-card__description">Пульс, сон, шаги и GPS – до 10 дней без зарядки.</p>
-            <p class="product-card__price">7190 руб. <s class="product-card__old-price">8990 руб.</s></p>
+            <p class="product-card__price">7&nbsp;190&nbsp;₽ <s class="product-card__old-price">8&nbsp;990&nbsp;₽</s></p>
             <div class="product-card__actions">
               <a class="button button--primary product-card__action" href="product-3.html">Подробнее</a>
               <a class="button button--secondary product-card__action" href="order.html?product=product-3">Заказать</a>
             </div>
           </article>
 
-          <article class="product-card product-card--new">
+          <article class="product-card product-card--new" data-type="work" data-category="new" data-price="7490" data-in-stock="true">
             <span class="product-card__badge product-card__badge--new">Новинка</span>
             <img class="product-card__img" src="images/unsplash/k87-640.webp"
                  srcset="images/unsplash/k87-320.webp 320w, images/unsplash/k87-640.webp 640w, images/unsplash/k87-960.webp 960w"
-                 sizes="(max-width: 640px) calc(100vw - 66px), (max-width: 950px) calc(50vw - 70px), (max-width: 1148px) calc(50vw - 212px), 362px"
+                 sizes="(max-width: 640px) calc(100vw - 66px), (max-width: 950px) calc(50vw - 70px), (max-width: 1150px) calc(50vw - 218px), (max-width: 1312px) calc(33.33vw - 162px), 276px"
                  alt="Компактная чёрная клавиатура с оранжевыми клавишами в углах" width="640" height="480" loading="lazy" decoding="async">
             <p class="product-card__category">Новинки</p>
             <h3 class="product-card__title"><a class="product-card__link" href="product-4.html">Механическая клавиатура K87</a></h3>
             <p class="product-card__description">Компактная клавиатура без цифрового блока с RGB-подсветкой.</p>
-            <p class="product-card__price">7490 руб.</p>
+            <p class="product-card__price">7&nbsp;490&nbsp;₽</p>
             <div class="product-card__actions">
               <a class="button button--primary product-card__action" href="product-4.html">Подробнее</a>
               <a class="button button--secondary product-card__action" href="order.html?product=product-4">Заказать</a>
             </div>
           </article>
 
-          <article class="product-card">
+          <article class="product-card" data-type="work" data-category="new" data-price="1990" data-in-stock="true">
             <img class="product-card__img" src="images/unsplash/glide-640.webp"
                  srcset="images/unsplash/glide-320.webp 320w, images/unsplash/glide-640.webp 640w, images/unsplash/glide-960.webp 960w"
-                 sizes="(max-width: 640px) calc(100vw - 66px), (max-width: 950px) calc(50vw - 70px), (max-width: 1148px) calc(50vw - 212px), 362px"
+                 sizes="(max-width: 640px) calc(100vw - 66px), (max-width: 950px) calc(50vw - 70px), (max-width: 1150px) calc(50vw - 218px), (max-width: 1312px) calc(33.33vw - 162px), 276px"
                  alt="Белая компьютерная мышь на светлом фоне" width="640" height="480" loading="lazy" decoding="async">
             <p class="product-card__category">Новинки</p>
             <h3 class="product-card__title"><a class="product-card__link" href="product-5.html">Беспроводная мышь Glide</a></h3>
             <p class="product-card__description">Тихие клики, два способа подключения, до 70 дней работы.</p>
-            <p class="product-card__price">1990 руб.</p>
+            <p class="product-card__price">1&nbsp;990&nbsp;₽</p>
             <div class="product-card__actions">
               <a class="button button--primary product-card__action" href="product-5.html">Подробнее</a>
               <a class="button button--secondary product-card__action" href="order.html?product=product-5">Заказать</a>
             </div>
           </article>
 
-          <article class="product-card product-card--new">
+          <article class="product-card product-card--new" data-type="work" data-category="new" data-price="3990" data-in-stock="true">
             <span class="product-card__badge product-card__badge--new">Новинка</span>
             <img class="product-card__img" src="images/pexels/webcam-640.webp"
                  srcset="images/pexels/webcam-320.webp 320w, images/pexels/webcam-640.webp 640w, images/pexels/webcam-960.webp 960w"
-                 sizes="(max-width: 640px) calc(100vw - 66px), (max-width: 950px) calc(50vw - 70px), (max-width: 1148px) calc(50vw - 212px), 362px"
+                 sizes="(max-width: 640px) calc(100vw - 66px), (max-width: 950px) calc(50vw - 70px), (max-width: 1150px) calc(50vw - 218px), (max-width: 1312px) calc(33.33vw - 162px), 276px"
                  alt="Чёрная веб-камера, закреплённая над экраном ноутбука" width="640" height="480" loading="lazy" decoding="async">
             <p class="product-card__category">Новинки</p>
             <h3 class="product-card__title"><a class="product-card__link" href="product-6.html">Веб-камера Full HD</a></h3>
             <p class="product-card__description">Чёткое видео 1080p и стереомикрофон для звонков и учёбы.</p>
-            <p class="product-card__price">3990 руб.</p>
+            <p class="product-card__price">3&nbsp;990&nbsp;₽</p>
             <div class="product-card__actions">
               <a class="button button--primary product-card__action" href="product-6.html">Подробнее</a>
               <a class="button button--secondary product-card__action" href="order.html?product=product-6">Заказать</a>
             </div>
           </article>
 
-          <article class="product-card product-card--discount">
+          <article class="product-card product-card--discount" data-type="power" data-category="sale" data-price="1990" data-in-stock="true">
             <span class="product-card__badge product-card__badge--sale">Скидка −29%</span>
             <img class="product-card__img" src="images/pexels/power-640.webp"
                  srcset="images/pexels/power-320.webp 320w, images/pexels/power-640.webp 640w, images/pexels/power-960.webp 960w"
-                 sizes="(max-width: 640px) calc(100vw - 66px), (max-width: 950px) calc(50vw - 70px), (max-width: 1148px) calc(50vw - 212px), 362px"
+                 sizes="(max-width: 640px) calc(100vw - 66px), (max-width: 950px) calc(50vw - 70px), (max-width: 1150px) calc(50vw - 218px), (max-width: 1312px) calc(33.33vw - 162px), 276px"
                  alt="Смартфон подключён оранжевым кабелем к чёрному внешнему аккумулятору" width="640" height="480" loading="lazy" decoding="async">
             <p class="product-card__category">Распродажа</p>
             <h3 class="product-card__title"><a class="product-card__link" href="product-7.html">Внешний аккумулятор 20 000 мА·ч</a></h3>
             <p class="product-card__description">Зарядит телефон 4–5 раз. Три порта и быстрая зарядка.</p>
-            <p class="product-card__price">1990 руб. <s class="product-card__old-price">2790 руб.</s></p>
+            <p class="product-card__price">1&nbsp;990&nbsp;₽ <s class="product-card__old-price">2&nbsp;790&nbsp;₽</s></p>
             <div class="product-card__actions">
               <a class="button button--primary product-card__action" href="product-7.html">Подробнее</a>
               <a class="button button--secondary product-card__action" href="order.html?product=product-7">Заказать</a>
             </div>
           </article>
 
-          <article class="product-card product-card--featured">
+          <article class="product-card product-card--featured" data-type="audio" data-category="popular" data-price="4490" data-in-stock="true">
             <span class="product-card__badge product-card__badge--hit">Хит</span>
             <img class="product-card__img" src="images/pexels/storm-640.webp"
                  srcset="images/pexels/storm-320.webp 320w, images/pexels/storm-640.webp 640w, images/pexels/storm-960.webp 960w"
-                 sizes="(max-width: 640px) calc(100vw - 66px), (max-width: 950px) calc(50vw - 70px), (max-width: 1148px) calc(50vw - 212px), 362px"
+                 sizes="(max-width: 640px) calc(100vw - 66px), (max-width: 950px) calc(50vw - 70px), (max-width: 1150px) calc(50vw - 218px), (max-width: 1312px) calc(33.33vw - 162px), 276px"
                  alt="Чёрная игровая гарнитура с выносным микрофоном на краю монитора" width="640" height="480" loading="lazy" decoding="async">
             <p class="product-card__category">Популярные</p>
             <h3 class="product-card__title"><a class="product-card__link" href="product-8.html">Игровая гарнитура Storm</a></h3>
             <p class="product-card__description">Объёмный звук 7.1 и микрофон с шумоподавлением для игр.</p>
-            <p class="product-card__price">4490 руб.</p>
+            <p class="product-card__price">4&nbsp;490&nbsp;₽</p>
             <div class="product-card__actions">
               <a class="button button--primary product-card__action" href="product-8.html">Подробнее</a>
               <a class="button button--secondary product-card__action" href="order.html?product=product-8">Заказать</a>
             </div>
           </article>
 
-          <article class="product-card product-card--sold-out">
+          <article class="product-card product-card--sold-out" data-type="power" data-category="sale" data-price="3290" data-in-stock="false">
             <span class="product-card__badge product-card__badge--sold-out">Нет в наличии</span>
             <img class="product-card__img" src="images/pexels/station-640.webp"
                  srcset="images/pexels/station-320.webp 320w, images/pexels/station-640.webp 640w, images/pexels/station-960.webp 960w"
-                 sizes="(max-width: 640px) calc(100vw - 66px), (max-width: 950px) calc(50vw - 70px), (max-width: 1148px) calc(50vw - 212px), 362px"
+                 sizes="(max-width: 640px) calc(100vw - 66px), (max-width: 950px) calc(50vw - 70px), (max-width: 1150px) calc(50vw - 218px), (max-width: 1312px) calc(33.33vw - 162px), 276px"
                  alt="Смартфон на беспроводной зарядной станции между двумя площадками" width="640" height="480" loading="lazy" decoding="async">
             <p class="product-card__category">Распродажа</p>
             <h3 class="product-card__title"><a class="product-card__link" href="product-9.html">Зарядная станция 3 в 1</a></h3>
             <p class="product-card__description">Заряжает телефон, часы и наушники одновременно.</p>
-            <p class="product-card__price">3290 руб.</p>
+            <p class="product-card__price">3&nbsp;290&nbsp;₽</p>
             <div class="product-card__actions">
               <a class="button button--primary product-card__action" href="product-9.html">Подробнее</a>
               <button class="button button--secondary product-card__action" type="button" disabled>Заказать</button>
@@ -270,13 +261,24 @@
           </article>
         </div>
       </section>
-    </section>
+    </div>
   </main>
 
   <footer class="site-footer">
-    <p class="site-footer__text">&copy; 2026 Учебный проект. Все права защищены.</p>
-    <p class="site-footer__text">Дисциплина: Фронтенд и бэкенд разработка</p>
-    <p class="site-footer__text"><a class="to-top" href="#top"><span aria-hidden="true">&uarr;</span> Наверх</a></p>
+    <div class="site-footer__inner">
+      <div>
+        <a class="site-footer__logo" href="index.html">Shop<span>Project</span></a>
+        <p class="site-footer__text">Учебный магазин электроники</p>
+      </div>
+
+      <nav class="site-footer__nav" aria-label="Навигация в подвале">
+        <a href="catalog.html">Каталог</a>
+        <a href="contacts.html">Контакты</a>
+        <a href="order.html">Оформить заявку</a>
+      </nav>
+
+      <a class="to-top" href="#top">Наверх <span aria-hidden="true">↑</span></a>
+    </div>
   </footer>
 </body>
 </html>

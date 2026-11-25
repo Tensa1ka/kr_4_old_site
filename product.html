@@ -4,10 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Карточка товара «Беспроводные наушники Pulse»: описание, характеристики, доставка, частые вопросы.">
-  <title>Беспроводные наушники Pulse – Учебный интернет-магазин</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap">
+  <title>Беспроводные наушники Pulse · ShopProject</title>
   <link rel="stylesheet" href="css/style.css">
 
   <meta property="og:type" content="website">
@@ -24,32 +21,13 @@
 
       <nav class="site-nav" aria-label="Основная навигация">
         <ul class="site-nav__list">
-          <li class="site-nav__item">
-            <a class="site-nav__link" href="index.html">Главная</a>
-          </li>
-          <li class="site-nav__item">
-            <a class="site-nav__link" href="catalog.html">Каталог</a>
-          </li>
-          <li class="site-nav__item">
-            <a class="site-nav__link site-nav__link--active" href="product.html" aria-current="page">Товар</a>
-          </li>
-          <li class="site-nav__item">
-            <a class="site-nav__link" href="order.html">Заявка</a>
-          </li>
-          <li class="site-nav__item">
-            <a class="site-nav__link" href="contacts.html">Контакты</a>
-          </li>
-          <li class="site-nav__item">
-            <a class="site-nav__link" href="index.html#advantages">Преимущества</a>
-          </li>
-          <li class="site-nav__item">
-            <a class="site-nav__link" href="index.html#popular">Популярные товары</a>
-          </li>
-          <li class="site-nav__item">
-            <a class="site-nav__link" href="index.html#contacts">Обратная связь</a>
-          </li>
+          <li><a class="site-nav__link" href="index.html">Главная</a></li>
+          <li><a class="site-nav__link site-nav__link--active" href="catalog.html">Каталог</a></li>
+          <li><a class="site-nav__link" href="contacts.html">Контакты</a></li>
         </ul>
       </nav>
+
+      <a class="site-header__order" href="order.html">Оформить заявку</a>
     </div>
   </header>
 
@@ -67,7 +45,7 @@
         <span class="product__badge product__badge--hit">Хит</span>
         <img class="product__img" src="images/unsplash/pulse-640.webp"
              srcset="images/unsplash/pulse-320.webp 320w, images/unsplash/pulse-640.webp 640w, images/unsplash/pulse-960.webp 960w"
-             sizes="(max-width: 640px) calc(100vw - 32px), (max-width: 1148px) calc(50vw - 40px), 534px"
+             sizes="(max-width: 640px) calc(100vw - 32px), (max-width: 950px) calc(51vw - 41px), (max-width: 1312px) calc(51vw - 49px), 620px"
              alt="Чёрные полноразмерные наушники на жёлтом фоне" width="640" height="480">
         <p class="product__photo-note">Фото для иллюстрации</p>
       </div>
@@ -93,6 +71,11 @@
           <a class="button button--secondary" href="catalog.html">Вернуться в каталог</a>
         </div>
 
+        <nav class="product__links" aria-label="Разделы страницы товара">
+          <a href="#specs">Характеристики</a>
+          <a href="#faq">Вопросы и ответы</a>
+        </nav>
+
         <div class="product__delivery">
           <h2 class="product__delivery-title">Доставка и оплата</h2>
           <ul class="product__delivery-list">
@@ -104,7 +87,7 @@
       </div>
     </article>
 
-    <section class="section">
+    <section class="section product-detail">
       <h2 class="section__title">Описание</h2>
       <p>
         Закрытые полноразмерные наушники с активным шумоподавлением: шум метро и офиса почти не слышен. Мягкие амбушюры не давят даже после нескольких часов, а 10 минут зарядки дают ещё 3 часа музыки.
@@ -115,7 +98,7 @@
       </p>
     </section>
 
-    <section class="section" id="specs">
+    <section class="section product-detail" id="specs">
       <h2 class="section__title">Характеристики</h2>
 
       <table class="product-table">
@@ -179,7 +162,7 @@
       </table>
     </section>
 
-    <section class="section" id="faq">
+    <section class="section product-detail" id="faq">
       <h2 class="section__title">Часто задаваемые вопросы</h2>
 
       <div class="faq">
@@ -217,12 +200,12 @@
         <article class="product-card">
           <img class="product-card__img" src="images/unsplash/wave-640.webp"
                srcset="images/unsplash/wave-320.webp 320w, images/unsplash/wave-640.webp 640w, images/unsplash/wave-960.webp 960w"
-               sizes="(max-width: 640px) calc(100vw - 66px), (max-width: 950px) calc(50vw - 70px), (max-width: 1148px) calc(33.33vw - 66px), 317px"
+               sizes="(max-width: 640px) calc(100vw - 66px), (max-width: 950px) calc(50vw - 70px), (max-width: 1312px) calc(33.33vw - 72px), 366px"
                alt="Чёрная цилиндрическая колонка на деревянной поверхности" width="640" height="480" loading="lazy" decoding="async">
           <p class="product-card__category">Популярные</p>
           <h3 class="product-card__title"><a class="product-card__link" href="product-2.html">Портативная колонка Wave</a></h3>
           <p class="product-card__description">Компактная колонка с защитой от воды и мощным звуком.</p>
-          <p class="product-card__price">3490 руб.</p>
+          <p class="product-card__price">3&nbsp;490&nbsp;₽</p>
           <div class="product-card__actions">
             <a class="button button--primary product-card__action" href="product-2.html">Подробнее</a>
             <a class="button button--secondary product-card__action" href="order.html?product=product-2">Заказать</a>
@@ -233,12 +216,12 @@
           <span class="product-card__badge product-card__badge--sale">Скидка −20%</span>
           <img class="product-card__img" src="images/unsplash/fit-s-640.webp"
                srcset="images/unsplash/fit-s-320.webp 320w, images/unsplash/fit-s-640.webp 640w, images/unsplash/fit-s-960.webp 960w"
-               sizes="(max-width: 640px) calc(100vw - 66px), (max-width: 950px) calc(50vw - 70px), (max-width: 1148px) calc(33.33vw - 66px), 317px"
+               sizes="(max-width: 640px) calc(100vw - 66px), (max-width: 950px) calc(50vw - 70px), (max-width: 1312px) calc(33.33vw - 72px), 366px"
                alt="Умные часы с чёрным ремешком и цветным экраном" width="640" height="480" loading="lazy" decoding="async">
           <p class="product-card__category">Популярные</p>
           <h3 class="product-card__title"><a class="product-card__link" href="product-3.html">Умные часы Fit S</a></h3>
           <p class="product-card__description">Пульс, сон, шаги и GPS – до 10 дней без зарядки.</p>
-          <p class="product-card__price">7190 руб. <s class="product-card__old-price">8990 руб.</s></p>
+          <p class="product-card__price">7&nbsp;190&nbsp;₽ <s class="product-card__old-price">8&nbsp;990&nbsp;₽</s></p>
           <div class="product-card__actions">
             <a class="button button--primary product-card__action" href="product-3.html">Подробнее</a>
             <a class="button button--secondary product-card__action" href="order.html?product=product-3">Заказать</a>
@@ -249,12 +232,12 @@
           <span class="product-card__badge product-card__badge--hit">Хит</span>
           <img class="product-card__img" src="images/pexels/storm-640.webp"
                srcset="images/pexels/storm-320.webp 320w, images/pexels/storm-640.webp 640w, images/pexels/storm-960.webp 960w"
-               sizes="(max-width: 640px) calc(100vw - 66px), (max-width: 950px) calc(50vw - 70px), (max-width: 1148px) calc(33.33vw - 66px), 317px"
+               sizes="(max-width: 640px) calc(100vw - 66px), (max-width: 950px) calc(50vw - 70px), (max-width: 1312px) calc(33.33vw - 72px), 366px"
                alt="Чёрная игровая гарнитура с выносным микрофоном на краю монитора" width="640" height="480" loading="lazy" decoding="async">
           <p class="product-card__category">Популярные</p>
           <h3 class="product-card__title"><a class="product-card__link" href="product-8.html">Игровая гарнитура Storm</a></h3>
           <p class="product-card__description">Объёмный звук 7.1 и микрофон с шумоподавлением для игр.</p>
-          <p class="product-card__price">4490 руб.</p>
+          <p class="product-card__price">4&nbsp;490&nbsp;₽</p>
           <div class="product-card__actions">
             <a class="button button--primary product-card__action" href="product-8.html">Подробнее</a>
             <a class="button button--secondary product-card__action" href="order.html?product=product-8">Заказать</a>
@@ -265,9 +248,20 @@
   </main>
 
   <footer class="site-footer">
-    <p class="site-footer__text">&copy; 2026 Учебный проект. Все права защищены.</p>
-    <p class="site-footer__text">Дисциплина: Фронтенд и бэкенд разработка</p>
-    <p class="site-footer__text"><a class="to-top" href="#top"><span aria-hidden="true">&uarr;</span> Наверх</a></p>
+    <div class="site-footer__inner">
+      <div>
+        <a class="site-footer__logo" href="index.html">Shop<span>Project</span></a>
+        <p class="site-footer__text">Учебный магазин электроники</p>
+      </div>
+
+      <nav class="site-footer__nav" aria-label="Навигация в подвале">
+        <a href="catalog.html">Каталог</a>
+        <a href="contacts.html">Контакты</a>
+        <a href="order.html">Оформить заявку</a>
+      </nav>
+
+      <a class="to-top" href="#top">Наверх <span aria-hidden="true">↑</span></a>
+    </div>
   </footer>
 </body>
 </html>
