@@ -1,0 +1,48 @@
+import { useState } from 'react';
+import { CartProvider } from './cart-context.jsx';
+import { Layout } from './layout.jsx';
+import { HomePage, ContactsPage } from './static-pages.jsx';
+import { CatalogPage } from './catalog-page.jsx';
+import { ProductPage } from './product-views.jsx';
+import { CartPage } from './cart-page.jsx';
+import { OrderPage, QuickOrderDialog } from './order.jsx';
+import { products } from './products.mjs';
+
+const productPages = Object.fromEntries(products.map(product => [product.page, product]));
+const staticPages = {
+  'index.html': { title: 'Circuit Lane · Электроника и гаджеты', description: 'Circuit Lane — электроника и аксессуары. Наушники, колонки, умные часы и техника для работы.' },
+  'catalog.html': { title: 'Каталог товаров · Circuit Lane', description: 'Каталог электроники и гаджетов: наушники, колонки, умные часы, клавиатуры и аксессуары.' },
+  'cart.html': { title: 'Корзина · Circuit Lane', description: 'Корзина Circuit Lane. Товары, количество и сумма заказа.' },
+  'order.html': { title: 'Оформление заявки · Circuit Lane', description: 'Оформление заявки Circuit Lane. Проверьте состав заказа и сохраните заявку.' },
+  'contacts.html': { title: 'Контакты · Circuit Lane', description: 'Контакты магазина «Circuit Lane». Адрес точки, карта и ответы на вопросы покупателей.' },
+};
+
+export const pages = {
+  ...staticPages,
+  ...Object.fromEntries(products.map(product => [product.page, {
+    title: `${product.name} · Circuit Lane`,
+    description: `Карточка товара «${product.name}»: описание, характеристики и частые вопросы.`,
+  }])),
+};
+
+function Page({ page, onQuickOrder }) {
+  switch (page) {
+    case 'index.html': return <HomePage onQuickOrder={onQuickOrder} />;
+    case 'catalog.html': return <CatalogPage onQuickOrder={onQuickOrder} />;
+    case 'cart.html': return <CartPage />;
+    case 'order.html': return <OrderPage />;
+    case 'contacts.html': return <ContactsPage />;
+    default: return <ProductPage product={productPages[page]} onQuickOrder={onQuickOrder} />;
+  }
+}
+
+export function App({ page }) {
+  const [quickOrder, setQuickOrder] = useState(null);
+
+  return (
+    <CartProvider>
+      <Layout page={page}><Page page={page} onQuickOrder={setQuickOrder} /></Layout>
+      {quickOrder && <QuickOrderDialog product={quickOrder} onClose={() => setQuickOrder(null)} />}
+    </CartProvider>
+  );
+}

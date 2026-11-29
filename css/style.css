@@ -215,6 +215,12 @@ a:focus-visible {
   text-underline-offset: 4px;
 }
 
+#storefront {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
 .site-main {
   flex: 1;
   padding: var(--space-xl);
