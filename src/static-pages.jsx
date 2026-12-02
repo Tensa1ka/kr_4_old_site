@@ -54,10 +54,12 @@ export function HomePage({ onQuickOrder }) {
 
 const address = 'Москва, Лесная улица, 5';
 const coordinates = '37.586886,55.777783';
+const phone = '+7 945 000-00-00';
+const email = 'info@circuitlane.example';
 const contactQuestions = [
   ['Как собрать заказ?', 'Добавьте доступные товары из каталога в корзину. Там можно изменить количество, удалить позиции и проверить сумму товаров.'],
   ['Что происходит после оформления?', 'После проверки формы можно скачать копию заявки с товарами и контактами. Данные остаются на вашем устройстве.'],
-  ['Как уточнить доставку и оплатить?', 'Стоимость и сроки доставки пока не опубликованы. Онлайн-оплата и связь с магазином через сайт не подключены.'],
+  ['Как уточнить доставку и оплатить?', 'Стоимость и сроки доставки пока не опубликованы. Онлайн-оплата пока недоступна.'],
 ];
 
 export function ContactsPage() {
@@ -75,6 +77,16 @@ export function ContactsPage() {
           <div className="store-contact__details">
             <h2>Адрес магазина</h2>
             <address>{address}</address>
+            <dl className="store-contact__links">
+              <div>
+                <dt>Телефон</dt>
+                <dd><a href={`tel:${phone.replace(/[^+\d]/g, '')}`}>{phone}</a></dd>
+              </div>
+              <div>
+                <dt>E-mail</dt>
+                <dd><a href={`mailto:${email}`}>{email}</a></dd>
+              </div>
+            </dl>
             <a className="button button--secondary" href={`https://yandex.ru/maps/?${map}`}>Открыть в Яндекс Картах</a>
           </div>
           <iframe className="store-contact__map" src={`https://yandex.ru/map-widget/v1/?${widget}`}

@@ -1706,6 +1706,22 @@ a:focus-visible {
   font-weight: 800;
 }
 
+.store-contact__links {
+  display: grid;
+  gap: var(--space-sm);
+  margin: 0 0 var(--space-md);
+}
+
+.store-contact__links dt {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.store-contact__links dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
 .store-contact__map {
   display: block;
   width: 100%;
