@@ -54,7 +54,7 @@ export function HomePage({ onQuickOrder }) {
 
 const address = 'Москва, Лесная улица, 5';
 const coordinates = '37.586886,55.777783';
-const phone = '+7 945 000-00-00';
+const phone = '+7 945 122 34 56';
 const email = 'info@circuitlane.mail';
 const contactQuestions = [
   ['Как собрать заказ?', 'Добавьте доступные товары из каталога в корзину. Там можно изменить количество, удалить позиции и проверить сумму товаров.'],
