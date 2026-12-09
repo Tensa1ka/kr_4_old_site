@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { summarizeProduct } from '../js/product.mjs';
 import { CartProvider } from './cart-context.jsx';
 import { Layout } from './layout.jsx';
 import { HomePage, ContactsPage } from './static-pages.jsx';
@@ -22,6 +23,7 @@ export const pages = {
   ...Object.fromEntries(products.map(product => [product.page, {
     title: `${product.name} · Circuit Lane`,
     description: `Карточка товара «${product.name}»: описание, характеристики и частые вопросы.`,
+    productSummary: summarizeProduct(product),
   }])),
 };
 
@@ -36,8 +38,9 @@ function Page({ page, onQuickOrder }) {
   }
 }
 
-export function App({ page }) {
+export function App({ page, onHydrated }) {
   const [quickOrder, setQuickOrder] = useState(null);
+  useEffect(() => { onHydrated?.(); }, [onHydrated]);
 
   return (
     <CartProvider>

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Breadcrumbs } from './layout.jsx';
 import { Faq, ProductCard, ProductPhoto } from './product-views.jsx';
 import { productsById } from './products.mjs';
@@ -24,14 +25,14 @@ export function HomePage({ onQuickOrder }) {
             <a className="hero__catalog-link" href="catalog.html">Весь каталог</a>
           </div>
         </div>
-        <ProductPhoto product={pulse} placement="hero" eager />
+        <ProductPhoto product={pulse} placement="hero" priority />
       </section>
       <section className="section" id="advantages">
         <div className="section__heading"><h2 className="section__title">Категории</h2></div>
         <div className="category-grid">
           {categoryExamples.map(([type, id]) => (
             <a className="category-tile" href={`catalog.html?type=${type}`} key={type}>
-              <img src={`images/${productsById[id].photo}-320.webp`} alt="" width="320" height="240" loading="lazy" />
+              <img src={`images/${productsById[id].photo}-160.avif`} alt="" width="160" height="120" loading="lazy" />
               <span>{productTypes[type]}</span><span className="category-tile__arrow" aria-hidden="true">→</span>
             </a>
           ))}
@@ -44,7 +45,7 @@ export function HomePage({ onQuickOrder }) {
         </div>
         <div className="products-grid">
           {['product-1', 'product-2', 'product-3'].map(id => (
-            <ProductCard key={id} product={productsById[id]} view="home" eager onQuickOrder={onQuickOrder} />
+            <ProductCard key={id} product={productsById[id]} view="home" onQuickOrder={onQuickOrder} />
           ))}
         </div>
       </section>
@@ -63,6 +64,7 @@ const contactQuestions = [
 ];
 
 export function ContactsPage() {
+  const [mapVisible, setMapVisible] = useState(false);
   const map = new URLSearchParams({ ll: coordinates, z: '17' });
   const widget = new URLSearchParams(map);
   widget.set('pt', `${coordinates},pm2rdm`);
@@ -89,8 +91,14 @@ export function ContactsPage() {
             </dl>
             <a className="button button--secondary" href={`https://yandex.ru/maps/?${map}`}>Открыть в Яндекс Картах</a>
           </div>
-          <iframe className="store-contact__map" src={`https://yandex.ru/map-widget/v1/?${widget}`}
-                  title={`Яндекс Карта: ${address}`} loading="lazy" allowFullScreen />
+          <div className="store-contact__map">
+            {mapVisible
+              ? <iframe src={`https://yandex.ru/map-widget/v1/?${widget}`} title={`Яндекс Карта: ${address}`} allowFullScreen />
+              : <button type="button" className="button button--secondary" data-storefront-action
+                        onClick={() => setMapVisible(true)}>
+                  Показать карту на странице
+                </button>}
+          </div>
         </div>
       </section>
       <section className="section product-detail" id="feedback">

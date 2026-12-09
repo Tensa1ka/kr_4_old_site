@@ -124,7 +124,7 @@ function InputField({ id, label, error, hint, reserved, mark, className = 'order
 
 function DownloadLink({ href, linkRef }) {
   return (
-    <a ref={linkRef} className="button button--primary" href={href || undefined}
+    <a ref={linkRef} className="button button--primary" href={href}
        data-order-download download="circuit-lane-order.txt">Скачать заявку</a>
   );
 }
@@ -185,18 +185,18 @@ export function QuickOrderDialog({ product, onClose }) {
         </div>
       </form>
 
-      <div className="order-dialog__success" id="order-dialog-success" hidden={!draft.download}>
+      {draft.download && <div className="order-dialog__success" id="order-dialog-success">
         <p className="order-dialog__success-title">Заявка готова</p>
         <p className="order-dialog__success-text">Скачайте копию. Данные остаются на вашем устройстве.</p>
         <DownloadLink href={draft.download} linkRef={downloadLink} />
         <button className="button button--secondary" type="button" data-close-dialog onClick={() => dialog.current.close()}>Готово</button>
-      </div>
+      </div>}
     </dialog>
   );
 }
 
 export function OrderPage() {
-  const { cart, ready } = useCart();
+  const { cart } = useCart();
   const [search, setSearch] = useState(null);
   const success = useRef(null);
   const draft = useOrderDownload();
@@ -226,16 +226,15 @@ export function OrderPage() {
         <h1 className="section__title">Оформление заявки</h1>
         <p>Проверьте состав заказа и контактные данные. Онлайн-отправка и оплата пока недоступны.</p>
 
-        <section className="success-message" id="success-message" ref={success} tabIndex={-1}
-                 aria-labelledby="draft-heading" hidden={!draft.download}>
+        {draft.download && <section className="success-message" id="success-message" ref={success} tabIndex={-1}
+                 aria-labelledby="draft-heading">
           <h2 id="draft-heading">Заявка готова</h2>
           <p>Сохраните копию заявки. Товары останутся в корзине.</p>
           <DownloadLink href={draft.download} />
-        </section>
+        </section>}
         <noscript><p>Включите JavaScript, чтобы проверить данные и сохранить заявку.</p></noscript>
 
-        <form className="order-form order-form--page" id="order-page-form" method="post"
-              noValidate hidden={!ready || search === null} {...handlers}>
+        <form className="order-form order-form--page" id="order-page-form" method="dialog" noValidate {...handlers}>
           <p className="order-form__note">Поля, отмеченные <span className="order-form__required">*</span>, обязательны для заполнения.</p>
           <fieldset className="order-form__fieldset">
             <legend className="order-form__legend">Контактные данные</legend>
@@ -293,7 +292,9 @@ export function OrderPage() {
           </div>
           <div className="order-form__actions">
             <button className="button button--secondary" type="reset">Очистить</button>
-            <button className="button button--primary" type="submit" disabled={cartMode && !items.length}>Проверить заявку</button>
+            <button className="button button--primary" type="submit" disabled={cartMode && !items.length}>
+              Проверить заявку
+            </button>
           </div>
         </form>
       </section>

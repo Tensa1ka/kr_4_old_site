@@ -1,6 +1,7 @@
 import { productsById } from '../src/products.mjs';
 
 export const MAX_QUANTITY = 10;
+export const cartStorageKey = 'shopproject-cart-v1';
 
 function validQuantity(quantity) {
   return Number.isInteger(quantity) && quantity >= 1 && quantity <= MAX_QUANTITY;

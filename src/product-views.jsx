@@ -1,5 +1,4 @@
-import { useEffect } from 'react';
-import { calculateDiscount, formatPrice, getProductStatus, summarizeProduct } from '../js/product.mjs';
+import { calculateDiscount, formatPrice, getProductStatus } from '../js/product.mjs';
 import { productsById } from './products.mjs';
 import { collections, productTypes } from './catalog.mjs';
 import { useCart } from './cart-context.jsx';
@@ -25,17 +24,17 @@ function badgeFor(product) {
   return null;
 }
 
-export function ProductPhoto({ product, placement = 'related', eager = false }) {
+export function ProductPhoto({ product, placement = 'related', priority = false }) {
   const base = `images/${product.photo}`;
   const hero = placement === 'hero';
   const className = hero ? 'hero__image' : placement === 'detail' ? 'product__img' : 'product-card__img';
   return (
     <img className={className}
-         src={`${base}-${hero ? 960 : 640}.webp`}
-         srcSet={[320, 640, 960].map(width => `${base}-${width}.webp ${width}w`).join(', ')}
+         src={`${base}-640.avif`}
+         srcSet={[320, 480, 640, 768, 960].map(width => `${base}-${width}.avif ${width}w`).join(', ')}
          sizes={imageSizes[placement]} alt={product.alt} width="640" height="480"
-         loading={eager ? undefined : 'lazy'} decoding={eager ? undefined : 'async'}
-         fetchPriority={hero ? 'high' : undefined} />
+         loading={priority ? undefined : 'lazy'} decoding={priority ? undefined : 'async'}
+         fetchPriority={priority ? 'high' : undefined} />
   );
 }
 
@@ -77,7 +76,7 @@ function QuickOrderLink({ product, onQuickOrder, className }) {
   );
 }
 
-export function ProductCard({ product, view = 'related', eager = false, onQuickOrder }) {
+export function ProductCard({ product, view = 'related', priority = false, onQuickOrder }) {
   const badge = badgeFor(product);
   const home = view === 'home';
 
@@ -86,7 +85,7 @@ export function ProductCard({ product, view = 'related', eager = false, onQuickO
              data-type={product.type} data-category={product.collection || undefined}
              data-price={product.price} data-in-stock={product.inStock}>
       {badge && <span className={`product-card__badge product-card__badge--${badge.type}`}>{badge.label}</span>}
-      <ProductPhoto product={product} placement={view === 'catalog' ? 'catalog' : 'related'} eager={eager} />
+      <ProductPhoto product={product} placement={view === 'catalog' ? 'catalog' : 'related'} priority={priority} />
       <p className="product-card__category">{categoryLabel(product)}</p>
       <h3 className="product-card__title"><a className="product-card__link" href={product.page}>{product.name}</a></h3>
       <p className="product-card__description">{product.description}</p>
@@ -133,15 +132,13 @@ export function ProductPage({ product, onQuickOrder }) {
     ...product.specs,
   ];
 
-  useEffect(() => { console.info(summarizeProduct(product)); }, [product]);
-
   return (
     <>
       <Breadcrumbs current={product.name} catalog />
       <article className="product" data-price={product.price} data-old-price={product.oldPrice} data-in-stock={product.inStock}>
         <div className="product__gallery">
           {badge && <span className={`product__badge product__badge--${badge.type}`}>{badge.label}</span>}
-          <ProductPhoto product={product} placement="detail" eager />
+          <ProductPhoto product={product} placement="detail" priority />
           <p className="product__photo-note">Фото для иллюстрации</p>
         </div>
         <div className="product__info">
