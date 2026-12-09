@@ -1,10 +1,91 @@
-import { useEffect, useRef } from 'react';
-import { MAX_QUANTITY, cartTotal, getCartItems } from '../js/cart.mjs';
+import { useEffect, useRef, useState } from 'react';
+import { MAX_QUANTITY, cartTotal, getCartItems, readCart } from '../js/cart.mjs';
 import { formatPrice } from '../js/product.mjs';
 import { useCart } from './cart-context.jsx';
 import { Breadcrumbs } from './layout.jsx';
 
 const quantities = Array.from({ length: MAX_QUANTITY }, (_, index) => index + 1);
+
+function SharedCart() {
+  const { addItems } = useCart();
+  const [shared, setShared] = useState(null);
+
+  useEffect(() => {
+    const raw = new URLSearchParams(window.location.search).get('shared');
+    setShared(raw === null ? null : readCart(raw));
+  }, []);
+
+  if (shared === null) return null;
+  const items = getCartItems(shared);
+
+  function dismiss() {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('shared');
+    try {
+      window.history.replaceState(window.history.state, '', url);
+    } catch {
+      // The current browser may restrict history updates for file: URLs.
+    }
+    setShared(null);
+  }
+
+  return (
+    <section className="shared-cart" aria-labelledby="shared-cart-title">
+      <h2 id="shared-cart-title">Корзина по ссылке</h2>
+      {items.length ? (
+        <>
+          <ul>
+            {items.map(item => <li key={item.id}><a href={item.page}>{item.name}</a> × {item.quantity}</li>)}
+          </ul>
+          <p>Добавьте эти позиции к своим товарам.</p>
+        </>
+      ) : <p>По ссылке нет доступных товаров.</p>}
+      <div className="shared-cart__actions">
+        {items.length > 0 && <button type="button" className="button button--primary"
+                                    onClick={() => { if (addItems(shared)) dismiss(); }}>Добавить в мою корзину</button>}
+        <button type="button" className="button button--secondary" onClick={dismiss}>Закрыть</button>
+      </div>
+    </section>
+  );
+}
+
+function ShareCart({ cart }) {
+  const [link, setLink] = useState('');
+  const input = useRef(null);
+  const { announce } = useCart();
+
+  useEffect(() => { setLink(''); }, [cart]);
+
+  async function share() {
+    if (!/^https?:$/.test(window.location.protocol)) {
+      announce('Откройте сайт по веб-адресу, чтобы создать ссылку на корзину.');
+      return;
+    }
+    const url = new URL('cart.html', window.location.href);
+    url.searchParams.set('shared', JSON.stringify(cart));
+    setLink(url.href);
+    try {
+      await navigator.clipboard.writeText(url.href);
+      announce('Ссылка на корзину скопирована.');
+    } catch {
+      requestAnimationFrame(() => {
+        input.current?.focus();
+        input.current?.select();
+      });
+      announce('Скопируйте ссылку из поля.');
+    }
+  }
+
+  return (
+    <div className="cart-share">
+      <button type="button" className="button button--secondary" data-storefront-action onClick={share}>
+        Поделиться корзиной
+      </button>
+      {link && <input ref={input} type="url" aria-label="Ссылка на корзину" readOnly value={link}
+                       onFocus={event => event.currentTarget.select()} />}
+    </div>
+  );
+}
 
 export function CartPage() {
   const { cart, changeQuantity, announce } = useCart();
@@ -17,7 +98,7 @@ export function CartPage() {
   useEffect(() => {
     if (focusNext.current === false) return;
     const target = removeButtons.current.get(focusNext.current) ?? emptyLink.current;
-    target.focus();
+    target?.focus();
     focusNext.current = false;
   }, [cart]);
 
@@ -39,6 +120,7 @@ export function CartPage() {
       <section className="section page-intro">
         <h1 className="section__title">Корзина</h1>
         <noscript><p>Включите JavaScript, чтобы пользоваться корзиной.</p></noscript>
+        <SharedCart />
         <div className="cart-empty" data-cart-empty hidden={items.length > 0}>
           <h2>Корзина пуста</h2>
           <p>Выберите в каталоге то, что вам нужно, и добавьте товары в корзину.</p>
@@ -74,6 +156,7 @@ export function CartPage() {
               <div><dt>Сумма товаров</dt><dd data-cart-total>{formatPrice(cartTotal(items))}</dd></div>
             </dl>
             <a className="button button--primary" href="order.html?source=cart">Перейти к оформлению</a>
+            {items.length > 0 && <ShareCart cart={cart} />}
             <a className="cart-summary__catalog" href="catalog.html">Продолжить покупки</a>
           </section>
         </div>

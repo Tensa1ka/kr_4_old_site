@@ -2,6 +2,8 @@ import { calculateDiscount, formatPrice, getProductStatus } from '../js/product.
 import { productsById } from './products.mjs';
 import { collections, productTypes } from './catalog.mjs';
 import { useCart } from './cart-context.jsx';
+import { ProductSelection } from './collections.jsx';
+import { StockAlternatives } from './discovery.jsx';
 import { Breadcrumbs } from './layout.jsx';
 
 const imageSizes = {
@@ -98,13 +100,14 @@ export function ProductCard({ product, view = 'related', priority = false, onQui
             className={home ? 'button button--secondary product-card__action' : 'button product-card__action product-card__action--quick'} />
         )}
       </div>
+      <ProductSelection product={product} />
     </article>
   );
 }
 
 const questions = [
   ['Как подготовить заявку?', 'Добавьте доступные товары в корзину, проверьте количество и перейдите к оформлению. После проверки контактных данных заявку можно скачать.'],
-  ['Что делать, если товара нет в наличии?', 'Откройте каталог и включите фильтр «Только в наличии», чтобы увидеть доступные альтернативы.'],
+  ['Что делать, если товара нет в наличии?', 'Посмотрите альтернативы на странице товара. Другие варианты можно найти в каталоге с фильтром «Только в наличии».'],
   ['Можно ли оплатить онлайн?', 'Витрина поддерживает подбор товаров и сохранение заявки. Онлайн-оплата пока недоступна.'],
 ];
 
@@ -157,6 +160,7 @@ export function ProductPage({ product, onQuickOrder }) {
               ? <QuickOrderLink product={product} onQuickOrder={onQuickOrder} className="button button--secondary" />
               : <a className="button button--secondary" href="catalog.html">Вернуться в каталог</a>}
           </div>
+          <ProductSelection product={product} />
           <nav className="product__links" aria-label="Разделы страницы товара">
             <a href="#specs">Характеристики</a>
             <a href="#faq">Вопросы и ответы</a>
@@ -164,6 +168,7 @@ export function ProductPage({ product, onQuickOrder }) {
         </div>
       </article>
 
+      <StockAlternatives product={product} />
       <section className="section product-detail">
         <h2 className="section__title">Описание</h2>
         <p>{product.details}</p>
@@ -192,12 +197,14 @@ export function ProductPage({ product, onQuickOrder }) {
         <h2 className="section__title">Часто задаваемые вопросы</h2>
         <Faq />
       </section>
-      <section className="section">
-        <h2 className="section__title">Похожие товары</h2>
-        <div className="products-grid">
-          {product.related.map(id => <ProductCard key={id} product={productsById[id]} />)}
-        </div>
-      </section>
+      {product.inStock && (
+        <section className="section">
+          <h2 className="section__title">Похожие товары</h2>
+          <div className="products-grid">
+            {product.related.map(id => <ProductCard key={id} product={productsById[id]} />)}
+          </div>
+        </section>
+      )}
     </>
   );
 }

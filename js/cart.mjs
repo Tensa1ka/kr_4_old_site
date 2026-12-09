@@ -39,6 +39,16 @@ export function setQuantity(cart, id, quantity) {
   return next;
 }
 
+export function mergeCart(cart, additions) {
+  const entries = Object.entries(additions);
+  if (!entries.length || entries.some(([id, quantity]) =>
+    !Object.hasOwn(productsById, id) || !productsById[id].inStock
+    || !validQuantity(quantity) || !validQuantity((cart[id] ?? 0) + quantity)
+  )) return null;
+
+  return { ...cart, ...Object.fromEntries(entries.map(([id, quantity]) => [id, (cart[id] ?? 0) + quantity])) };
+}
+
 export function getCartItems(cart) {
   return Object.entries(cart).map(([id, quantity]) => ({ ...productsById[id], id, quantity }));
 }

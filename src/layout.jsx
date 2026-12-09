@@ -4,6 +4,8 @@ import { useCart } from './cart-context.jsx';
 const links = [
   ['index.html', 'Главная'],
   ['catalog.html', 'Каталог'],
+  ['favorites.html', 'Избранное'],
+  ['compare.html', 'Сравнение'],
   ['contacts.html', 'Контакты'],
 ];
 
@@ -30,9 +32,13 @@ function Header({ page }) {
               })}
             </ul>
           </nav>
-          <a className="site-header__cart" href="cart.html" aria-current={page === 'cart.html' ? 'page' : undefined}>
-            Корзина <span className="site-header__count" data-cart-count hidden={!count}>{count}</span>
-          </a>
+          <div className="site-header__actions">
+            <a className="site-header__account" href="account.html"
+               aria-current={page === 'account.html' ? 'page' : undefined}>Кабинет</a>
+            <a className="site-header__cart" href="cart.html" aria-current={page === 'cart.html' ? 'page' : undefined}>
+              Корзина <span className="site-header__count" data-cart-count hidden={!count}>{count}</span>
+            </a>
+          </div>
         </div>
       </header>
     </>
@@ -51,6 +57,7 @@ function Footer({ home }) {
         <nav className="site-footer__nav" aria-label="Навигация в подвале">
           <a href="catalog.html">Каталог</a>
           <a href="contacts.html">Контакты</a>
+          <a href="account.html">Личный кабинет</a>
           <a href="cart.html">Корзина</a>
         </nav>
         <a className="to-top" href="#top">Наверх <span aria-hidden="true">↑</span></a>

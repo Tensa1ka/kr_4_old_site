@@ -1,5 +1,6 @@
 import { renderToString } from 'react-dom/server';
 import { cartStorageKey } from '../js/cart.mjs';
+import { COLLECTIONS_STORAGE_KEY } from './collections.jsx';
 import { App, pages } from './app.jsx';
 
 export function renderPages(styles, bootstrap) {
@@ -10,6 +11,7 @@ export function renderPages(styles, bootstrap) {
           <meta charSet="UTF-8" />
           <meta name="viewport" content="width=device-width, initial-scale=1.0" />
           <meta name="description" content={info.description} />
+          {page === 'account.html' && <meta name="robots" content="noindex, follow" />}
           <title>{info.title}</title>
           <link rel="icon" href="favicon.ico" sizes="any" />
           <style>{styles.trim()}</style>
@@ -19,6 +21,7 @@ export function renderPages(styles, bootstrap) {
         </head>
         <body id="top">
           <div id="storefront" data-page={page} data-cart-storage-key={cartStorageKey}
+               data-collections-storage-key={COLLECTIONS_STORAGE_KEY}
                data-product-summary={info.productSummary}><App page={page} /></div>
           <script>{bootstrap.trim()}</script>
         </body>

@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { cartStorageKey, getFileCartUrl, MAX_QUANTITY, readCart, setQuantity } from '../js/cart.mjs';
+import { cartStorageKey, getFileCartUrl, MAX_QUANTITY, mergeCart, readCart, setQuantity } from '../js/cart.mjs';
 import { productsById } from './products.mjs';
 
 const CartContext = createContext(null);
@@ -63,20 +63,12 @@ export function CartProvider({ children }) {
     noticeTimer.current = setTimeout(() => setNotice(''), 4200);
   }
 
-  function changeQuantity(id, quantity, increment = false) {
-    // Re-read the HTTP cart so a newer edit from a different tab is preserved.
-    const localFile = window.location.protocol === 'file:';
-    const current = localFile ? latest.current : readBrowserCart();
-    const nextQuantity = increment ? (current[id] ?? 0) + quantity : quantity;
-    if (nextQuantity > MAX_QUANTITY) {
-      announce(`В корзине уже ${MAX_QUANTITY} шт. этого товара.`);
-      return null;
-    }
+  function currentCart() {
+    return window.location.protocol === 'file:' ? latest.current : readBrowserCart();
+  }
 
-    const next = setQuantity(current, id, nextQuantity);
-    if (next === current) return null;
-
-    if (localFile) {
+  function saveCart(next) {
+    if (window.location.protocol === 'file:') {
       const url = getFileCartUrl(window.location.href, window.location.href, next);
       try {
         window.history.replaceState(window.history.state, '', url);
@@ -97,13 +89,35 @@ export function CartProvider({ children }) {
     return next;
   }
 
+  function changeQuantity(id, quantity, increment = false) {
+    const current = currentCart();
+    const nextQuantity = increment ? (current[id] ?? 0) + quantity : quantity;
+    if (nextQuantity > MAX_QUANTITY) {
+      announce(`В корзине уже ${MAX_QUANTITY} шт. этого товара.`);
+      return null;
+    }
+    const next = setQuantity(current, id, nextQuantity);
+    return next === current ? null : saveCart(next);
+  }
+
+  function addItems(items) {
+    const next = mergeCart(currentCart(), items);
+    if (!next) {
+      announce(`Не удалось добавить выбранные позиции. Проверьте наличие и лимит ${MAX_QUANTITY} шт. на товар.`);
+      return false;
+    }
+    if (!saveCart(next)) return false;
+    announce('Товары добавлены в корзину.');
+    return true;
+  }
+
   function addToCart(id) {
     const next = changeQuantity(id, 1, true);
     if (next) announce(`${productsById[id].name} — в корзине ${next[id]} шт.`);
   }
 
   return (
-    <CartContext.Provider value={{ cart, notice, changeQuantity, addToCart, announce }}>
+    <CartContext.Provider value={{ cart, notice, changeQuantity, addToCart, addItems, announce }}>
       {children}
     </CartContext.Provider>
   );

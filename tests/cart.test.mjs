@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readCart, setQuantity, getCartItems, cartTotal, getFileCartUrl } from '../js/cart.mjs';
+import { readCart, setQuantity, mergeCart, getCartItems, cartTotal, getFileCartUrl } from '../js/cart.mjs';
 
 test('restores only purchasable products and valid quantities', () => {
   assert.deepEqual(readCart('{"product-1":2,"product-3":"3","product-5":11,"product-9":1,"other":1}'), {'product-1': 2});
@@ -28,6 +28,14 @@ test('uses current catalog prices for the total across multiple products', () =>
   assert.equal(items[0].name, 'Беспроводные наушники Pulse');
   assert.equal(items[0].quantity, 2);
   assert.equal(cartTotal(items), 15470);
+});
+
+test('adds a bundle or shared cart as a single validated update', () => {
+  const current = {'product-1': 9};
+  assert.deepEqual(mergeCart(current, {'product-1': 1, 'product-2': 2}), {'product-1': 10, 'product-2': 2});
+  assert.equal(mergeCart(current, {'product-1': 2, 'product-2': 2}), null);
+  assert.equal(mergeCart(current, {'product-2': 1, 'product-9': 1}), null);
+  assert.deepEqual(current, {'product-1': 9});
 });
 
 test('carries cart state to local HTML pages without removing checkout parameters or anchors', () => {

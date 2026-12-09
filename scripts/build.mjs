@@ -1,7 +1,8 @@
 import { build, transform } from 'esbuild';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { join } from 'node:path';
+import { products } from '../src/products.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const temporary = await mkdtemp(join(root, '.render-'));
@@ -24,7 +25,8 @@ try {
     packages: 'external',
   });
   const { renderPages } = await import(pathToFileURL(renderer).href);
-  const source = await readFile(join(root, 'css/style.css'), 'utf8');
+  const stylesheets = ['style.css', 'discovery.css', 'collections.css', 'account.css', 'commerce.css'];
+  const source = (await Promise.all(stylesheets.map(file => readFile(join(root, 'css', file), 'utf8')))).join('\n');
   const { code: styles } = await transform(source.replaceAll('url("../fonts/', 'url("fonts/'), {
     loader: 'css',
     minify: true,
@@ -46,6 +48,8 @@ try {
     legalComments: 'inline',
   });
   await Promise.all(pages.map(([path, html]) => writeFile(join(root, path), html)));
+  await mkdir(join(root, 'data'), { recursive: true });
+  await writeFile(join(root, 'data/catalog.json'), JSON.stringify(products) + '\n');
   console.log(`Built React storefront and ${pages.length} HTML pages.`);
 } finally {
   await rm(temporary, { recursive: true, force: true });

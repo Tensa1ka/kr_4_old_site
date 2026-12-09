@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { products } from '../src/products.mjs';
-import { filterProducts, readCatalogFilters } from '../src/catalog.mjs';
+import { filterProducts, readCatalogFilters, searchSuggestions, specOptionsForType } from '../src/catalog.mjs';
 
 test('keeps all twelve product URLs and IDs unique', () => {
   assert.equal(products.length, 12);
@@ -24,4 +24,21 @@ test('combines category, search and price filters', () => {
   const result = filterProducts(products, readCatalogFilters('q=%20dOcK%20&type=work&category=new&price-to=3200'));
   assert.deepEqual(result.map(product => product.id), ['product-11']);
   assert.equal(filterProducts(products, readCatalogFilters('price-from=8000&price-to=1000')).length, 0);
+});
+
+test('search suggestions and full results match a model, technical terms, and a compact SKU', () => {
+  assert.equal(searchSuggestions(products, 'd').length, 0);
+  assert.deepEqual(searchSuggestions(products, ' GD1011 ').map(product => product.id), ['product-11']);
+  assert.deepEqual(searchSuggestions(products, 'BlUeToOtH 5.3').map(product => product.id), ['product-1', 'product-10']);
+  assert.deepEqual(filterProducts(products, readCatalogFilters('q=gd1011')).map(product => product.id), ['product-11']);
+});
+
+test('technical facets use product specifications and compose with stock and category', () => {
+  assert.deepEqual(specOptionsForType(products, 'wearables', 'connection'), []);
+  const charging = readCatalogFilters('type=power&connection=usb-c&feature=usb-pd&in-stock=yes');
+  assert.deepEqual(filterProducts(products, charging).map(product => product.id), ['product-12']);
+  assert.deepEqual(filterProducts(products, readCatalogFilters('feature=anc')).map(product => product.id), ['product-1']);
+  assert.deepEqual(filterProducts(products, readCatalogFilters('runtime=24h')).map(product => product.id), ['product-1', 'product-3', 'product-5']);
+  assert.equal(filterProducts(products, readCatalogFilters('type=wearables&connection=qi')).length, 0);
+  assert.equal(readCatalogFilters('feature=arbitrary').specs.feature, '');
 });

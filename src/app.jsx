@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { summarizeProduct } from '../js/product.mjs';
 import { CartProvider } from './cart-context.jsx';
-import { Layout } from './layout.jsx';
+import { Breadcrumbs, Layout } from './layout.jsx';
+import { CollectionsProvider, ComparePage, FavoritesPage } from './collections.jsx';
+import { AccountPage } from './account.jsx';
 import { HomePage, ContactsPage } from './static-pages.jsx';
 import { CatalogPage } from './catalog-page.jsx';
 import { ProductPage } from './product-views.jsx';
@@ -16,6 +18,9 @@ const staticPages = {
   'cart.html': { title: 'Корзина · Circuit Lane', description: 'Корзина Circuit Lane. Товары, количество и сумма заказа.' },
   'order.html': { title: 'Оформление заявки · Circuit Lane', description: 'Оформление заявки Circuit Lane. Проверьте состав заказа и сохраните заявку.' },
   'contacts.html': { title: 'Контакты · Circuit Lane', description: 'Контакты магазина «Circuit Lane». Адрес точки, карта и ответы на вопросы покупателей.' },
+  'account.html': { title: 'Личный кабинет · Circuit Lane', description: 'Вход, регистрация и история заказов Circuit Lane.' },
+  'favorites.html': { title: 'Избранное · Circuit Lane', description: 'Сохранённые товары Circuit Lane.' },
+  'compare.html': { title: 'Сравнение · Circuit Lane', description: 'Сравнение цен и характеристик электроники Circuit Lane.' },
 };
 
 export const pages = {
@@ -34,6 +39,9 @@ function Page({ page, onQuickOrder }) {
     case 'cart.html': return <CartPage />;
     case 'order.html': return <OrderPage />;
     case 'contacts.html': return <ContactsPage />;
+    case 'account.html': return <AccountPage />;
+    case 'favorites.html': return <FavoritesPage><Breadcrumbs current="Избранное" /></FavoritesPage>;
+    case 'compare.html': return <ComparePage><Breadcrumbs current="Сравнение" /></ComparePage>;
     default: return <ProductPage product={productPages[page]} onQuickOrder={onQuickOrder} />;
   }
 }
@@ -44,8 +52,10 @@ export function App({ page, onHydrated }) {
 
   return (
     <CartProvider>
-      <Layout page={page}><Page page={page} onQuickOrder={setQuickOrder} /></Layout>
-      {quickOrder && <QuickOrderDialog product={quickOrder} onClose={() => setQuickOrder(null)} />}
+      <CollectionsProvider>
+        <Layout page={page}><Page page={page} onQuickOrder={setQuickOrder} /></Layout>
+        {quickOrder && <QuickOrderDialog product={quickOrder} onClose={() => setQuickOrder(null)} />}
+      </CollectionsProvider>
     </CartProvider>
   );
 }

@@ -1,6 +1,7 @@
 const root = document.getElementById('storefront');
-const { page, cartStorageKey, productSummary } = root.dataset;
+const { page, cartStorageKey, collectionsStorageKey, productSummary } = root.dataset;
 const actions = '[data-cart-add], [data-storefront-action], [data-quick-order]';
+const eagerPages = ['account.html', 'favorites.html', 'compare.html', 'order.html'];
 const queued = [];
 let storefront;
 
@@ -21,21 +22,30 @@ function loadStorefront() {
   document.body.append(storefront);
 }
 
-function checkCart() {
+function readStorage(key) {
   try {
-    const saved = JSON.parse(localStorage.getItem(cartStorageKey));
-    if (saved && Object.keys(saved).length) loadStorefront();
+    return JSON.parse(localStorage.getItem(key));
   } catch {
-    // The static empty cart remains available when storage is inaccessible.
+    return null;
+  }
+}
+
+function checkSavedState() {
+  const saved = readStorage(cartStorageKey);
+  const collections = readStorage(collectionsStorageKey);
+  if ((saved && Object.keys(saved).length) || collections?.favorites?.length || collections?.comparison?.length) {
+    loadStorefront();
   }
 }
 
 function onStorage(event) {
-  if (event.key === cartStorageKey || event.key === null) checkCart();
+  if (event.key === cartStorageKey || event.key === collectionsStorageKey || event.key === null) checkSavedState();
 }
 
 function preloadForInteraction(event) {
-  if (event.target.closest?.(`${actions}, #order-page-form`)) loadStorefront();
+  if (event.target.closest?.(`${actions}, #order-page-form, #catalog-search, #catalog-type, .catalog-specs > summary`)) {
+    loadStorefront();
+  }
 }
 
 function onClick(event) {
@@ -60,7 +70,7 @@ function onSubmit(event) {
 }
 
 function onHydrated() {
-  window.removeEventListener('pageshow', checkCart);
+  window.removeEventListener('pageshow', checkSavedState);
   window.removeEventListener('storage', onStorage);
   root.removeEventListener('pointerdown', preloadForInteraction, true);
   root.removeEventListener('focusin', preloadForInteraction, true);
@@ -74,7 +84,7 @@ function onHydrated() {
 }
 
 document.addEventListener('storefront:hydrated', onHydrated, { once: true });
-window.addEventListener('pageshow', checkCart);
+window.addEventListener('pageshow', checkSavedState);
 window.addEventListener('storage', onStorage);
 root.addEventListener('pointerdown', preloadForInteraction, true);
 root.addEventListener('focusin', preloadForInteraction, true);
@@ -82,8 +92,9 @@ root.addEventListener('click', onClick, true);
 root.addEventListener('submit', onSubmit, true);
 
 if (productSummary) console.info(productSummary);
-if (location.protocol === 'file:' || (location.search && (page === 'catalog.html' || page === 'order.html'))) {
+if (location.protocol === 'file:' || eagerPages.includes(page)
+    || (location.search && (page === 'catalog.html' || page === 'cart.html'))) {
   loadStorefront();
 } else {
-  checkCart();
+  checkSavedState();
 }

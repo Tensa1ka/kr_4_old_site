@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
-import { collections, filterProducts, productTypes, readCatalogFilters } from './catalog.mjs';
+import { useEffect, useRef, useState } from 'react';
+import { collections, filterProducts, productTypes, readCatalogFilters, specificationFacets, specOptionsForType } from './catalog.mjs';
 import { products } from './products.mjs';
 import { ProductCard } from './product-views.jsx';
 import { Breadcrumbs } from './layout.jsx';
 import { useCart } from './cart-context.jsx';
+import { CatalogSearch, CatalogTools } from './discovery.jsx';
 
 const defaultFilters = readCatalogFilters();
 
@@ -11,10 +12,21 @@ function FilterForm({ filters }) {
   const { cart } = useCart();
   const [expanded, setExpanded] = useState(null);
   const [localFile, setLocalFile] = useState(false);
+  const [type, setType] = useState(filters.type);
+  const [specs, setSpecs] = useState(filters.specs);
+  const typeInput = useRef(null);
+
+  function changeType(nextType) {
+    setType(nextType);
+    setSpecs(previous => Object.fromEntries(Object.entries(previous).map(([facet, selected]) => [
+      facet, specOptionsForType(products, nextType, facet).some(([value]) => value === selected) ? selected : '',
+    ])));
+  }
 
   useEffect(() => {
     setLocalFile(window.location.protocol === 'file:');
-  }, []);
+    if (typeInput.current.value !== filters.type) changeType(typeInput.current.value);
+  }, [filters.type]);
 
   return (
     <aside className="catalog-filters catalog-layout__filters">
@@ -30,17 +42,39 @@ function FilterForm({ filters }) {
             action="catalog.html" method="get">
         {localFile && Object.keys(cart).length > 0 && <input type="hidden" name="basket" value={JSON.stringify(cart)} />}
         <div className="catalog-filters__field">
-          <label htmlFor="catalog-search">Поиск</label>
-          <input className="catalog-filters__input" id="catalog-search" name="q" type="search"
-                 placeholder="Название или модель" defaultValue={filters.search} />
-        </div>
-        <div className="catalog-filters__field">
           <label htmlFor="catalog-type">Категория</label>
-          <select className="catalog-filters__input" id="catalog-type" name="type" defaultValue={filters.type}>
+          <select className="catalog-filters__input" id="catalog-type" name="type" defaultValue={filters.type}
+                  ref={typeInput} onChange={event => changeType(event.currentTarget.value)}>
             <option value="">Все категории</option>
             {Object.entries(productTypes).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
         </div>
+        <details className="catalog-specs" open={Object.values(filters.specs).some(Boolean) || undefined}>
+          <summary>Характеристики</summary>
+          <div className="catalog-specs__fields">
+            {Object.entries(specificationFacets).map(([facet, definition]) => {
+              const selected = specs[facet];
+              const options = specOptionsForType(products, type, facet);
+              if (selected && !options.some(([value]) => value === selected)) {
+                options.push([selected, definition.options[selected]]);
+              }
+              if (!options.length) return null;
+              return (
+                <div className="catalog-filters__field" key={facet}>
+                  <label htmlFor={`catalog-${facet}`}>{definition.label}</label>
+                  <select className="catalog-filters__input" id={`catalog-${facet}`} name={facet} value={selected}
+                          onChange={event => {
+                            const value = event.currentTarget.value;
+                            setSpecs(previous => ({ ...previous, [facet]: value }));
+                          }}>
+                    <option value="">Любое значение</option>
+                    {options.map(([value, [label]]) => <option key={value} value={value}>{label}</option>)}
+                  </select>
+                </div>
+              );
+            })}
+          </div>
+        </details>
         <fieldset className="catalog-filters__group">
           <legend className="catalog-filters__legend">Подборки</legend>
           {Object.entries(collections).map(([value, label]) => (
@@ -88,14 +122,16 @@ export function CatalogPage({ onQuickOrder }) {
   const filters = query ? readCatalogFilters(query) : defaultFilters;
   const visible = filterProducts(products, filters);
   const hasFilters = filters.type || filters.search.trim() || filters.categories.length
-    || filters.minimum || filters.maximum || filters.inStock || filters.sort;
+    || filters.minimum || filters.maximum || filters.inStock || filters.sort || Object.values(filters.specs).some(Boolean);
 
   return (
     <>
       <Breadcrumbs current="Каталог" />
-      <section className="section page-intro">
+      <section className="section page-intro catalog-intro">
         <h1 className="section__title">Каталог</h1>
         <p>Аудио, умные часы и аксессуары для работы и зарядки.</p>
+        <CatalogSearch initialQuery={filters.search} />
+        <CatalogTools />
       </section>
       <div className="catalog-layout">
         <FilterForm key={query || 'default'} filters={filters} />

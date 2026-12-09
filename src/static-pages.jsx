@@ -19,10 +19,10 @@ export function HomePage({ onQuickOrder }) {
         <div className="hero__content">
           <p className="hero__category">{pulse.name}</p>
           <h1 className="hero__title">Звук без лишнего шума</h1>
-          <p className="hero__text">Активное шумоподавление и до 30 часов работы. Для музыки в дороге, дома и в офисе.</p>
+          <p className="hero__text">До 30 часов музыки. Активное шумоподавление для дороги, дома и офиса.</p>
           <div className="hero__actions">
             <a className="button hero__button" href={pulse.page}>Смотреть Pulse <span aria-hidden="true">→</span></a>
-            <a className="hero__catalog-link" href="catalog.html">Весь каталог</a>
+            <a className="hero__catalog-link" href="catalog.html">Перейти в каталог</a>
           </div>
         </div>
         <ProductPhoto product={pulse} placement="hero" priority />
@@ -59,7 +59,7 @@ const phone = '+7 945 122 34 56';
 const email = 'info@circuitlane.mail';
 const contactQuestions = [
   ['Как собрать заказ?', 'Добавьте доступные товары из каталога в корзину. Там можно изменить количество, удалить позиции и проверить сумму товаров.'],
-  ['Что происходит после оформления?', 'После проверки формы можно скачать копию заявки с товарами и контактами. Данные остаются на вашем устройстве.'],
+    ['Что происходит после оформления?', 'Заказ, отправленный через личный кабинет, появляется в истории заказов. Продавец связывается с вами для подтверждения, согласования доставки и оплаты.'],
   ['Как уточнить доставку и оплатить?', 'Стоимость и сроки доставки пока не опубликованы. Онлайн-оплата пока недоступна.'],
 ];
 
