@@ -7,7 +7,7 @@ import { Breadcrumbs } from './layout.jsx';
 const quantities = Array.from({ length: MAX_QUANTITY }, (_, index) => index + 1);
 
 export function CartPage() {
-  const { cart, ready, changeQuantity, announce } = useCart();
+  const { cart, changeQuantity, announce } = useCart();
   const items = getCartItems(cart);
   const focusNext = useRef(false);
   const emptyLink = useRef(null);
@@ -39,7 +39,7 @@ export function CartPage() {
       <section className="section page-intro">
         <h1 className="section__title">Корзина</h1>
         <noscript><p>Включите JavaScript, чтобы пользоваться корзиной.</p></noscript>
-        <div className="cart-empty" data-cart-empty hidden={!ready || items.length > 0}>
+        <div className="cart-empty" data-cart-empty hidden={items.length > 0}>
           <h2>Корзина пуста</h2>
           <p>Выберите в каталоге то, что вам нужно, и добавьте товары в корзину.</p>
           <a className="button button--primary" href="catalog.html" ref={emptyLink}>Перейти в каталог</a>
@@ -48,7 +48,7 @@ export function CartPage() {
           <ul className="cart-items" data-cart-items>
             {items.map((item, index) => (
               <li className="cart-item" data-id={item.id} key={item.id}>
-                <img src={`images/${item.photo}-320.webp`} alt="" width="320" height="240" />
+                <img src={`images/${item.photo}-320.avif`} alt="" width="320" height="240" loading="lazy" />
                 <div className="cart-item__details">
                   <a className="cart-item__name" href={item.page}>{item.name}</a>
                   <p className="cart-item__unit-price">{formatPrice(item.price)} за шт.</p>

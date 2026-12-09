@@ -9,75 +9,75 @@ const defaultFilters = readCatalogFilters();
 
 function FilterForm({ filters }) {
   const { cart } = useCart();
-  const [expanded, setExpanded] = useState(true);
+  const [expanded, setExpanded] = useState(null);
   const [localFile, setLocalFile] = useState(false);
 
   useEffect(() => {
-    const compact = window.matchMedia('(max-width: 950px)');
-    const update = () => setExpanded(!compact.matches);
-    update();
     setLocalFile(window.location.protocol === 'file:');
-    compact.addEventListener('change', update);
-    return () => compact.removeEventListener('change', update);
   }, []);
 
   return (
     <aside className="catalog-filters catalog-layout__filters">
-      <details className="catalog-filters__disclosure" open={expanded}
-               onToggle={event => setExpanded(event.currentTarget.open)}>
-        <summary className="catalog-filters__title">Фильтры</summary>
-        <form className="catalog-filters__form" action="catalog.html" method="get">
-          {localFile && Object.keys(cart).length > 0 && <input type="hidden" name="basket" value={JSON.stringify(cart)} />}
-          <div className="catalog-filters__field">
-            <label htmlFor="catalog-search">Поиск</label>
-            <input className="catalog-filters__input" id="catalog-search" name="q" type="search"
-                   placeholder="Название или модель" defaultValue={filters.search} />
-          </div>
-          <div className="catalog-filters__field">
-            <label htmlFor="catalog-type">Категория</label>
-            <select className="catalog-filters__input" id="catalog-type" name="type" defaultValue={filters.type}>
-              <option value="">Все категории</option>
-              {Object.entries(productTypes).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-            </select>
-          </div>
-          <fieldset className="catalog-filters__group">
-            <legend className="catalog-filters__legend">Подборки</legend>
-            {Object.entries(collections).map(([value, label]) => (
-              <label className="catalog-filters__check" key={value}>
-                <input type="checkbox" name="category" value={value} defaultChecked={filters.categories.includes(value)} /> {label}
-              </label>
-            ))}
-          </fieldset>
-          <fieldset className="catalog-filters__group">
-            <legend className="catalog-filters__legend">Цена, ₽</legend>
-            <div className="catalog-filters__price">
-              <div>
-                <label htmlFor="price-from">От</label>
-                <input className="catalog-filters__input" id="price-from" name="price-from" type="number" min="0"
-                       placeholder="1990" defaultValue={filters.minimum} />
-              </div>
-              <div>
-                <label htmlFor="price-to">До</label>
-                <input className="catalog-filters__input" id="price-to" name="price-to" type="number" min="0"
-                       placeholder="7490" defaultValue={filters.maximum} />
-              </div>
+      <button className="catalog-filters__title catalog-filters__title--wide" type="button"
+              data-storefront-action
+              aria-expanded={expanded ?? true} aria-controls="catalog-filter-form"
+              onClick={() => setExpanded(!(expanded ?? true))}>Фильтры</button>
+      <button className="catalog-filters__title catalog-filters__title--compact" type="button"
+              data-storefront-action
+              aria-expanded={expanded ?? false} aria-controls="catalog-filter-form"
+              onClick={() => setExpanded(!(expanded ?? false))}>Фильтры</button>
+      <form id="catalog-filter-form" className="catalog-filters__form" data-expanded={expanded ?? undefined}
+            action="catalog.html" method="get">
+        {localFile && Object.keys(cart).length > 0 && <input type="hidden" name="basket" value={JSON.stringify(cart)} />}
+        <div className="catalog-filters__field">
+          <label htmlFor="catalog-search">Поиск</label>
+          <input className="catalog-filters__input" id="catalog-search" name="q" type="search"
+                 placeholder="Название или модель" defaultValue={filters.search} />
+        </div>
+        <div className="catalog-filters__field">
+          <label htmlFor="catalog-type">Категория</label>
+          <select className="catalog-filters__input" id="catalog-type" name="type" defaultValue={filters.type}>
+            <option value="">Все категории</option>
+            {Object.entries(productTypes).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </div>
+        <fieldset className="catalog-filters__group">
+          <legend className="catalog-filters__legend">Подборки</legend>
+          {Object.entries(collections).map(([value, label]) => (
+            <label className="catalog-filters__check" key={value}>
+              <input type="checkbox" name="category" value={value} defaultChecked={filters.categories.includes(value)} /> {label}
+            </label>
+          ))}
+        </fieldset>
+        <fieldset className="catalog-filters__group">
+          <legend className="catalog-filters__legend">Цена, ₽</legend>
+          <div className="catalog-filters__price">
+            <div>
+              <label htmlFor="price-from">От</label>
+              <input className="catalog-filters__input" id="price-from" name="price-from" type="number" min="0"
+                     placeholder="1990" defaultValue={filters.minimum} />
             </div>
-          </fieldset>
-          <label className="catalog-filters__check">
-            <input type="checkbox" name="in-stock" value="yes" defaultChecked={filters.inStock} /> Только в наличии
-          </label>
-          <div className="catalog-filters__field">
-            <label htmlFor="catalog-sort">Сортировка</label>
-            <select className="catalog-filters__input" id="catalog-sort" name="sort" defaultValue={filters.sort}>
-              <option value="">По умолчанию</option>
-              <option value="price-asc">Сначала дешевле</option>
-              <option value="price-desc">Сначала дороже</option>
-            </select>
+            <div>
+              <label htmlFor="price-to">До</label>
+              <input className="catalog-filters__input" id="price-to" name="price-to" type="number" min="0"
+                     placeholder="7490" defaultValue={filters.maximum} />
+            </div>
           </div>
-          <button className="button button--primary" type="submit">Применить</button>
-          <a className="catalog-filters__reset" href="catalog.html">Сбросить фильтры</a>
-        </form>
-      </details>
+        </fieldset>
+        <label className="catalog-filters__check">
+          <input type="checkbox" name="in-stock" value="yes" defaultChecked={filters.inStock} /> Только в наличии
+        </label>
+        <div className="catalog-filters__field">
+          <label htmlFor="catalog-sort">Сортировка</label>
+          <select className="catalog-filters__input" id="catalog-sort" name="sort" defaultValue={filters.sort}>
+            <option value="">По умолчанию</option>
+            <option value="price-asc">Сначала дешевле</option>
+            <option value="price-desc">Сначала дороже</option>
+          </select>
+        </div>
+        <button className="button button--primary" type="submit">Применить</button>
+        <a className="catalog-filters__reset" href="catalog.html">Сбросить фильтры</a>
+      </form>
     </aside>
   );
 }
@@ -113,7 +113,7 @@ export function CatalogPage({ onQuickOrder }) {
           </div>
           <div className="products-grid">
             {visible.map((product, index) => (
-              <ProductCard key={product.id} product={product} view="catalog" eager={index < 3} onQuickOrder={onQuickOrder} />
+              <ProductCard key={product.id} product={product} view="catalog" priority={index === 0} onQuickOrder={onQuickOrder} />
             ))}
           </div>
         </section>

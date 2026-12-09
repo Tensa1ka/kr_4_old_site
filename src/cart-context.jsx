@@ -1,8 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { getFileCartUrl, MAX_QUANTITY, readCart, setQuantity } from '../js/cart.mjs';
+import { cartStorageKey, getFileCartUrl, MAX_QUANTITY, readCart, setQuantity } from '../js/cart.mjs';
 import { productsById } from './products.mjs';
 
-const storageKey = 'shopproject-cart-v1';
 const CartContext = createContext(null);
 
 function readBrowserCart() {
@@ -10,7 +9,7 @@ function readBrowserCart() {
     return readCart(new URLSearchParams(window.location.search).get('basket'));
   }
   try {
-    return readCart(window.localStorage.getItem(storageKey));
+    return readCart(window.localStorage.getItem(cartStorageKey));
   } catch {
     return {};
   }
@@ -18,7 +17,6 @@ function readBrowserCart() {
 
 export function CartProvider({ children }) {
   const [cart, setCart] = useState({});
-  const [ready, setReady] = useState(false);
   const [notice, setNotice] = useState('');
   const latest = useRef(cart);
   const noticeTimer = useRef(null);
@@ -30,7 +28,7 @@ export function CartProvider({ children }) {
     }
 
     function onStorage(event) {
-      if (event.key === storageKey || event.key === null) refresh();
+      if (event.key === cartStorageKey || event.key === null) refresh();
     }
 
     function carryLocalCart(event) {
@@ -41,7 +39,6 @@ export function CartProvider({ children }) {
     }
 
     refresh();
-    setReady(true);
     window.addEventListener('storage', onStorage);
     window.addEventListener('popstate', refresh);
     window.addEventListener('pageshow', refresh);
@@ -88,7 +85,7 @@ export function CartProvider({ children }) {
       }
     } else {
       try {
-        window.localStorage.setItem(storageKey, JSON.stringify(next));
+        window.localStorage.setItem(cartStorageKey, JSON.stringify(next));
       } catch {
         announce('Не удалось сохранить изменения в браузере.');
         return null;
@@ -106,7 +103,7 @@ export function CartProvider({ children }) {
   }
 
   return (
-    <CartContext.Provider value={{ cart, ready, notice, changeQuantity, addToCart, announce }}>
+    <CartContext.Provider value={{ cart, notice, changeQuantity, addToCart, announce }}>
       {children}
     </CartContext.Provider>
   );
