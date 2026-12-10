@@ -1,4 +1,4 @@
-import { address, email, phone, phoneHref } from './store-info.mjs';
+import { address, email, openingHours, phone, phoneHref } from './store-info.mjs';
 import { contactQuestions } from './store-faq.jsx';
 import { Breadcrumbs } from './layout.jsx';
 import { Faq, ProductCard, ProductPhoto } from './product-views.jsx';
@@ -72,6 +72,10 @@ export function ContactsPage() {
               <div>
                 <dt>Телефон</dt>
                 <dd><a href={phoneHref}>{phone}</a></dd>
+              </div>
+              <div>
+                <dt>Часы работы</dt>
+                <dd>{openingHours}</dd>
               </div>
               <div>
                 <dt>E-mail</dt>

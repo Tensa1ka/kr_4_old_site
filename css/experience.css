@@ -204,7 +204,8 @@ body, .site-header, .site-nav__link, .site-header__account, .site-header__cart,
   letter-spacing: 0;
 }
 
-.site-footer__nav a {
+.site-footer__nav a,
+.site-footer__nav > span {
   font-size: .88rem;
 }
 
