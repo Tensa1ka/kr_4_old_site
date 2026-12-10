@@ -1,9 +1,9 @@
 export const deviceNeeds = {
-  travel: { label: 'В дорогу', products: ['product-10', 'product-7', 'product-1'] },
-  work: { label: 'Для работы и звонков', products: ['product-6', 'product-5', 'product-11', 'product-4'] },
-  sport: { label: 'Для спорта', products: ['product-3'] },
-  games: { label: 'Для игр', products: ['product-8', 'product-4'] },
-  power: { label: 'Для зарядки', products: ['product-12', 'product-7'] },
+  travel: { label: 'В дорогу', products: ['product-10', 'product-7', 'product-1', 'product-15', 'product-22'] },
+  work: { label: 'Для работы и звонков', products: ['product-6', 'product-5', 'product-11', 'product-4', 'product-18', 'product-20', 'product-21'] },
+  sport: { label: 'Для спорта', products: ['product-3', 'product-16', 'product-17'] },
+  games: { label: 'Для игр', products: ['product-8', 'product-4', 'product-13', 'product-19'] },
+  power: { label: 'Для зарядки', products: ['product-12', 'product-7', 'product-22', 'product-23', 'product-24'] },
 };
 
 export const deviceBudgets = [3000, 5000, 8000, Infinity];
@@ -12,25 +12,25 @@ export const bundleTemplates = {
   desk: {
     label: 'Рабочее место',
     slots: [
-      { id: 'control', label: 'Клавиатура или мышь', products: ['product-5', 'product-4'] },
-      { id: 'accessory', label: 'Камера или хаб', products: ['product-6', 'product-11'] },
-      { id: 'power', label: 'Зарядка по желанию', products: ['product-12', 'product-7'], optional: true },
+      { id: 'control', label: 'Клавиатура или мышь', products: ['product-5', 'product-4', 'product-18', 'product-19'] },
+      { id: 'accessory', label: 'Камера, хаб или микрофон', products: ['product-6', 'product-11', 'product-21'] },
+      { id: 'power', label: 'Зарядка по желанию', products: ['product-12', 'product-7', 'product-23', 'product-24'], optional: true },
     ],
   },
   travel: {
     label: 'В дорогу',
     slots: [
-      { id: 'audio', label: 'Наушники или колонка', products: ['product-10', 'product-1', 'product-2'] },
-      { id: 'power', label: 'Зарядка', products: ['product-7', 'product-12'] },
-      { id: 'watch', label: 'Часы по желанию', products: ['product-3'], optional: true },
+      { id: 'audio', label: 'Наушники или колонка', products: ['product-10', 'product-1', 'product-2', 'product-14', 'product-15'] },
+      { id: 'power', label: 'Зарядка', products: ['product-7', 'product-12', 'product-22'] },
+      { id: 'watch', label: 'Часы или трекер по желанию', products: ['product-3', 'product-16', 'product-17'], optional: true },
     ],
   },
   games: {
     label: 'Игры',
     slots: [
-      { id: 'audio', label: 'Гарнитура или наушники', products: ['product-8', 'product-1'] },
-      { id: 'control', label: 'Клавиатура или мышь', products: ['product-4', 'product-5'] },
-      { id: 'camera', label: 'Камера по желанию', products: ['product-6'], optional: true },
+      { id: 'audio', label: 'Гарнитура или наушники', products: ['product-8', 'product-1', 'product-13'] },
+      { id: 'control', label: 'Клавиатура или мышь', products: ['product-4', 'product-5', 'product-19'] },
+      { id: 'camera', label: 'Камера или микрофон по желанию', products: ['product-6', 'product-21'], optional: true },
     ],
   },
 };

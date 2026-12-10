@@ -60,7 +60,7 @@ function Footer({ home }) {
           <a href="account.html">Личный кабинет</a>
           <a href="cart.html">Корзина</a>
         </nav>
-        <a className="to-top" href="#top">Наверх <span aria-hidden="true">↑</span></a>
+        <a className="to-top" href="#top">Наверх</a>
       </div>
     </footer>
   );
