@@ -10,7 +10,7 @@ import { StockAlternatives } from './discovery.jsx';
 import { Breadcrumbs } from './layout.jsx';
 
 const imageSizes = {
-  catalog: '(max-width: 640px) calc(100vw - 66px), (max-width: 950px) calc(50vw - 70px), (max-width: 1150px) calc(50vw - 218px), (max-width: 1312px) calc(33.33vw - 162px), 276px',
+  catalog: '(max-width: 640px) calc(50vw - 38px), (max-width: 950px) calc(50vw - 70px), (max-width: 1150px) calc(50vw - 218px), (max-width: 1312px) calc(33.33vw - 162px), 276px',
   related: '(max-width: 640px) calc(100vw - 66px), (max-width: 950px) calc(50vw - 70px), (max-width: 1312px) calc(33.33vw - 72px), 366px',
   detail: '(max-width: 640px) calc(100vw - 32px), (max-width: 950px) calc(51vw - 41px), (max-width: 1312px) calc(51vw - 49px), 620px',
   hero: '(max-width: 640px) calc(100vw - 32px), (max-width: 1312px) calc(52vw - 33px), 649px',

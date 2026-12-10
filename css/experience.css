@@ -250,9 +250,15 @@ body, .site-header, .site-nav__link, .site-header__account, .site-header__cart,
   white-space: nowrap;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 950px) {
   .site-footer__inner {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .site-footer__inner {
+    column-gap: var(--space-md);
   }
 }
 
