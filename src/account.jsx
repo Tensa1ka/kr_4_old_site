@@ -5,8 +5,17 @@ import { Breadcrumbs } from './layout.jsx';
 import { ErrorNotice, FormField, useFormValidation, ValidationNotice } from './form-feedback.jsx';
 import { productsById } from './products.mjs';
 
-export async function storefrontRequest(path, { method = 'GET', body, signal } = {}) {
+const authTimeoutMs = 10000;
+
+export async function storefrontRequest(path, { method = 'GET', body, signal, timeoutMs } = {}) {
+  const controller = new AbortController();
+  const cancel = () => controller.abort();
+  if (signal?.aborted) cancel();
+  else signal?.addEventListener('abort', cancel, { once: true });
+  const timeout = timeoutMs === undefined ? undefined : setTimeout(cancel, timeoutMs);
+
   let response;
+  let data;
   try {
     response = await fetch(`api/${path}`, {
       method,
@@ -16,16 +25,24 @@ export async function storefrontRequest(path, { method = 'GET', body, signal } =
         Accept: 'application/json', 'Content-Type': 'application/json',
       },
       body: body === undefined ? undefined : JSON.stringify(body),
-      signal,
+      signal: controller.signal,
     });
+    if (response.ok && response.status === 204) return null;
+    if (response.headers.get('content-type')?.includes('application/json')) {
+      data = await response.json().catch(() => null);
+    }
+    controller.signal.throwIfAborted();
   } catch (error) {
     if (signal?.aborted) throw error;
+    if (controller.signal.aborted) {
+      throw new Error('Сервер не ответил вовремя. Попробуйте ещё раз.');
+    }
     throw new Error('Не удалось связаться с сервером. Проверьте подключение и попробуйте ещё раз.');
+  } finally {
+    clearTimeout(timeout);
+    signal?.removeEventListener('abort', cancel);
   }
 
-  if (response.ok && response.status === 204) return null;
-  const data = response.headers.get('content-type')?.includes('application/json')
-    ? await response.json().catch(() => null) : null;
   if (!response.ok || !data) {
     const error = new Error(data?.error || 'Сервер не смог обработать запрос. Попробуйте ещё раз.');
     error.status = response.status;
@@ -44,18 +61,11 @@ export function useStorefrontAvailability(enabled = true) {
       return;
     }
     const controller = new AbortController();
-    let active = true;
-    const timeout = setTimeout(() => controller.abort(), 5000);
-    storefrontRequest('status', { signal: controller.signal })
-      .then(data => { if (active) setAvailable(data?.available === true); })
-      .catch(() => { if (active) setAvailable(false); })
-      .finally(() => clearTimeout(timeout));
+    storefrontRequest('status', { signal: controller.signal, timeoutMs: 5000 })
+      .then(data => { if (!controller.signal.aborted) setAvailable(data?.available === true); })
+      .catch(() => { if (!controller.signal.aborted) setAvailable(false); });
 
-    return () => {
-      active = false;
-      clearTimeout(timeout);
-      controller.abort();
-    };
+    return () => controller.abort();
   }, [enabled]);
 
   return available;
@@ -73,7 +83,7 @@ export function useStorefrontSession(available) {
   useEffect(() => {
     if (!available) return;
     const controller = new AbortController();
-    storefrontRequest('session', { signal: controller.signal })
+    storefrontRequest('session', { signal: controller.signal, timeoutMs: authTimeoutMs })
       .then(({ user }) => { if (!controller.signal.aborted) setSession({ user, error: '' }); })
       .catch(error => {
         if (controller.signal.aborted) return;
@@ -136,7 +146,9 @@ function AuthForm({ onSignIn }) {
     setError('');
     setPending(true);
     try {
-      const { user } = await storefrontRequest(register ? 'register' : 'login', { method: 'POST', body });
+      const { user } = await storefrontRequest(register ? 'register' : 'login', {
+        method: 'POST', body, timeoutMs: authTimeoutMs,
+      });
       onSignIn(user);
     } catch (failure) {
       setError(failure.message);
