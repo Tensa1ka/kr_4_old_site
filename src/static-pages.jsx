@@ -1,6 +1,5 @@
 import { address, email, phone, phoneHref } from './store-info.mjs';
 import { contactQuestions } from './store-faq.jsx';
-import { useState } from 'react';
 import { Breadcrumbs } from './layout.jsx';
 import { Faq, ProductCard, ProductPhoto } from './product-views.jsx';
 import { productsById } from './products.mjs';
@@ -58,11 +57,7 @@ export function HomePage({ onQuickOrder }) {
 const coordinates = '37.586886,55.777783';
 
 export function ContactsPage() {
-  const [mapVisible, setMapVisible] = useState(false);
-  const map = new URLSearchParams({ ll: coordinates, z: '17' });
-  const widget = new URLSearchParams(map);
-  widget.set('pt', `${coordinates},pm2rdm`);
-  map.set('text', address);
+  const widget = new URLSearchParams({ ll: coordinates, z: '17', pt: `${coordinates},pm2rdm` });
 
   return (
     <>
@@ -83,16 +78,9 @@ export function ContactsPage() {
                 <dd><a href={`mailto:${email}`}>{email}</a></dd>
               </div>
             </dl>
-            <a className="button button--secondary" href={`https://yandex.ru/maps/?${map}`}>Открыть в Яндекс Картах</a>
           </div>
-          <div className="store-contact__map">
-            {mapVisible
-              ? <iframe src={`https://yandex.ru/map-widget/v1/?${widget}`} title={`Яндекс Карта: ${address}`} allowFullScreen />
-              : <button type="button" className="button button--secondary" data-storefront-action
-                        onClick={() => setMapVisible(true)}>
-                  Показать карту на странице
-                </button>}
-          </div>
+          <iframe className="store-contact__map" src={`https://yandex.ru/map-widget/v1/?${widget}`}
+                  title={`Магазин Circuit Lane на Яндекс Картах. ${address}`} loading="eager" allowFullScreen />
         </div>
       </section>
       <section className="section product-detail" id="feedback">

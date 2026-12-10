@@ -83,7 +83,7 @@ function Footer({ home }) {
           <a href={`mailto:${email}`}>{email}</a>
           <a href="contacts.html">{address}</a>
         </div>
-        <p className="site-footer__copyright">© 2026 Circuit Lane</p>
+        <p className="site-footer__copyright">© 2026 Circuit Lane. Все права защищены.</p>
       </div>
     </footer>
   );
