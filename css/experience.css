@@ -74,7 +74,7 @@
 
 /* Preserve palette changes alongside each component's own hover behavior. */
 body, .site-header, .site-nav__link, .site-header__account, .site-header__cart,
-.site-footer, .to-top, .button, .product-detail, .category-tile, .product-card,
+.site-footer, .to-top, .product-detail, .category-tile, .product-card,
 .catalog-tool, .catalog-filters, .product-table, .cart-summary, .cart-item,
 .store-contact__details, .store-contact__map, .account-panel, .order-form,
 .order-form__fieldset, .order-dialog, .order-form__input, .order-form__select,
@@ -85,6 +85,13 @@ body, .site-header, .site-nav__link, .site-header__account, .site-header__cart,
     color var(--theme-transition),
     border-color var(--theme-transition),
     box-shadow var(--transition);
+}
+
+.button {
+  transition:
+    background-color var(--theme-transition),
+    color var(--theme-transition),
+    transform var(--transition);
 }
 
 .product-description__intro {

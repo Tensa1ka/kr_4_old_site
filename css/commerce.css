@@ -428,19 +428,22 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .about-intro__year {
-    animation: about-year-in 360ms ease-out both;
-  }
-
-  .category-tile__arrow {
-    transition: translate var(--transition);
-  }
-
-  .category-tile:is(:hover, :focus-visible) .category-tile__arrow {
-    translate: 3px 0;
+    animation: about-year-in 320ms var(--ease-out);
   }
 
   .shop-chat__panel {
-    animation: chat-panel-in 180ms ease-out both;
+    transform-origin: bottom right;
+    animation: chat-panel-in 200ms var(--ease-out);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .category-tile__arrow {
+    transition: transform var(--transition);
+  }
+
+  .category-tile:hover .category-tile__arrow {
+    transform: translateX(3px);
   }
 }
 
@@ -450,8 +453,8 @@
 }
 
 @keyframes chat-panel-in {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0.8; transform: translateY(6px) scale(0.97); }
+  to { opacity: 1; transform: none; }
 }
 
 @media (max-width: 640px) {
