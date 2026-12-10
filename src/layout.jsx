@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 import { useCart } from './cart-context.jsx';
 import { logAction } from './action-log.mjs';
-import { address, email, openingHours, phone, phoneHref } from './store-info.mjs';
+import { address, email, openingHours, phone, phoneHref, telegramHref, whatsAppHref } from './store-info.mjs';
 import { toggleTheme } from './theme.mjs';
 
 const links = [
@@ -83,6 +83,8 @@ function Footer({ home }) {
           <a href={phoneHref}>{phone}</a>
           <span>Часы работы — {openingHours}</span>
           <a href={`mailto:${email}`}>{email}</a>
+          <a href={whatsAppHref}>WhatsApp</a>
+          <a href={telegramHref}>Telegram</a>
         </div>
         <p className="site-footer__copyright">© 2026 Circuit Lane. Все права защищены.</p>
       </div>

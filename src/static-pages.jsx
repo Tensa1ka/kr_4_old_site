@@ -1,4 +1,4 @@
-import { address, email, openingHours, phone, phoneHref } from './store-info.mjs';
+import { address, email, openingHours, phone, phoneHref, telegramHref, whatsAppHref } from './store-info.mjs';
 import { contactQuestions } from './store-faq.jsx';
 import { Breadcrumbs } from './layout.jsx';
 import { Faq, ProductCard, ProductPhoto } from './product-views.jsx';
@@ -80,6 +80,10 @@ export function ContactsPage() {
               <div>
                 <dt>E-mail</dt>
                 <dd><a href={`mailto:${email}`}>{email}</a></dd>
+              </div>
+              <div>
+                <dt>Мессенджеры</dt>
+                <dd><a href={whatsAppHref}>WhatsApp</a>{' · '}<a href={telegramHref}>Telegram</a></dd>
               </div>
             </dl>
           </div>
