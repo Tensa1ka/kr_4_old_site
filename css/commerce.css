@@ -428,12 +428,12 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .about-intro__year {
-    animation: about-year-in 320ms var(--ease-out);
+    animation: about-year-in 960ms var(--ease-out);
   }
 
   .shop-chat__panel {
     transform-origin: bottom right;
-    animation: chat-panel-in 200ms var(--ease-out);
+    animation: chat-panel-in 600ms var(--ease-out);
   }
 }
 

@@ -62,7 +62,7 @@
 
   /* Анимации */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --transition: 160ms var(--ease-out);
+  --transition: 480ms var(--ease-out);
 }
 
 
@@ -834,7 +834,7 @@ a:focus-visible {
 
 /* Плавное появление окна */
 .order-dialog[open] {
-  animation: dialog-appear 250ms var(--ease-out);
+  animation: dialog-appear 750ms var(--ease-out);
 }
 
 .order-dialog::backdrop {
@@ -1124,11 +1124,11 @@ a:focus-visible {
 
 @media (prefers-reduced-motion: no-preference) {
   .product__gallery {
-    animation: product-gallery-in 240ms var(--ease-out);
+    animation: product-gallery-in 720ms var(--ease-out);
   }
 
   .product__info {
-    animation: product-info-in 240ms var(--ease-out) 40ms backwards;
+    animation: product-info-in 720ms var(--ease-out) 120ms backwards;
   }
 }
 
