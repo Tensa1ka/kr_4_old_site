@@ -18,9 +18,7 @@ function FilterForm({ filters }) {
 
   function changeType(nextType) {
     setType(nextType);
-    setSpecs(previous => Object.fromEntries(Object.entries(previous).map(([facet, selected]) => [
-      facet, specOptionsForType(products, nextType, facet).some(([value]) => value === selected) ? selected : '',
-    ])));
+    setSpecs({});
   }
 
   useEffect(() => {
@@ -49,20 +47,17 @@ function FilterForm({ filters }) {
             {Object.entries(productTypes).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
         </div>
-        <details className="catalog-specs" open={Object.values(filters.specs).some(Boolean) || undefined}>
+        {!type && <p className="catalog-specs__hint">Выберите категорию, чтобы уточнить характеристики.</p>}
+        {type && <details className="catalog-specs" key={type} open>
           <summary>Характеристики</summary>
           <div className="catalog-specs__fields">
-            {Object.entries(specificationFacets).map(([facet, definition]) => {
-              const selected = specs[facet];
+            {Object.entries(specificationFacets[type] ?? {}).map(([facet, { label }]) => {
               const options = specOptionsForType(products, type, facet);
-              if (selected && !options.some(([value]) => value === selected)) {
-                options.push([selected, definition.options[selected]]);
-              }
               if (!options.length) return null;
               return (
                 <div className="catalog-filters__field" key={facet}>
-                  <label htmlFor={`catalog-${facet}`}>{definition.label}</label>
-                  <select className="catalog-filters__input" id={`catalog-${facet}`} name={facet} value={selected}
+                  <label htmlFor={`catalog-${facet}`}>{label}</label>
+                  <select className="catalog-filters__input" id={`catalog-${facet}`} name={facet} value={specs[facet] ?? ''}
                           onChange={event => {
                             const value = event.currentTarget.value;
                             setSpecs(previous => ({ ...previous, [facet]: value }));
@@ -74,7 +69,7 @@ function FilterForm({ filters }) {
               );
             })}
           </div>
-        </details>
+        </details>}
         <fieldset className="catalog-filters__group">
           <legend className="catalog-filters__legend">Подборки</legend>
           {Object.entries(collections).map(([value, label]) => (

@@ -14,6 +14,15 @@ function productIds(value) {
   return [...new Set(value.filter(id => typeof id === 'string' && Object.hasOwn(productsById, id)))];
 }
 
+function groupComparison(ids) {
+  const groups = Object.fromEntries(Object.keys(productTypes).map(type => [type, []]));
+  for (const id of ids) {
+    const group = groups[productsById[id].type];
+    if (group.length < COMPARE_LIMIT) group.push(id);
+  }
+  return groups;
+}
+
 function readCollections() {
   let raw;
   try {
@@ -26,7 +35,7 @@ function readCollections() {
     const saved = JSON.parse(raw);
     return {
       favorites: productIds(saved?.favorites),
-      comparison: productIds(saved?.comparison).slice(0, COMPARE_LIMIT),
+      comparison: Object.values(groupComparison(productIds(saved?.comparison))).flat(),
     };
   } catch {
     return emptyCollections;
@@ -74,9 +83,10 @@ export function CollectionsProvider({ children }) {
       return;
     }
 
-    if (shouldSelect && list === 'comparison' && ids.length >= COMPARE_LIMIT) {
+    const category = productsById[id].type;
+    if (shouldSelect && list === 'comparison' && groupComparison(ids)[category].length >= COMPARE_LIMIT) {
       apply(current);
-      announce(`Можно сравнить до ${COMPARE_LIMIT} товаров. Уберите один, чтобы добавить другой.`, 'comparison_limit');
+      announce(`В категории «${productTypes[category]}» уже ${COMPARE_LIMIT} товара. Уберите один, чтобы добавить другой.`, 'comparison_limit');
       return;
     }
 
@@ -98,7 +108,10 @@ export function CollectionsProvider({ children }) {
       `${list}_${shouldSelect ? 'added' : 'removed'}`);
   }
 
-  return <CollectionsContext.Provider value={{ ...selection, changeSelection }}>{children}</CollectionsContext.Provider>;
+  const comparisonGroups = groupComparison(selection.comparison);
+  return <CollectionsContext.Provider value={{ ...selection, comparisonGroups, changeSelection }}>
+    {children}
+  </CollectionsContext.Provider>;
 }
 
 export function useCollections() {
@@ -120,15 +133,18 @@ function FavoriteButton({ product }) {
 }
 
 function CompareButton({ product }) {
-  const { comparison, changeSelection } = useCollections();
-  const pressed = comparison.includes(product.id);
+  const { comparisonGroups, changeSelection } = useCollections();
+  const selected = comparisonGroups[product.type];
+  const pressed = selected.includes(product.id);
+  const full = !pressed && selected.length >= COMPARE_LIMIT;
+  const label = full ? 'Лимит сравнения' : 'Сравнить';
 
   return (
     <button type="button" className="product-selection__button" data-storefront-action="compare"
-            aria-label={`Сравнить — ${product.name}`} aria-pressed={pressed}
+            aria-label={`${label} — ${product.name}`} aria-pressed={pressed} aria-disabled={full || undefined}
             onClick={() => changeSelection('comparison', product.id)}>
       <span className="product-selection__columns" aria-hidden="true" />
-      Сравнить
+      {label}
     </button>
   );
 }
@@ -169,9 +185,10 @@ function RemoveButton({ product, onClick }) {
   );
 }
 
-function CatalogLink({ children, primary = false }) {
+function CatalogLink({ children, primary = false, type = '' }) {
   return (
-    <a className={`button button--${primary ? 'primary' : 'secondary'}`} href="catalog.html" data-collection-catalog>
+    <a className={`button button--${primary ? 'primary' : 'secondary'}`}
+       href={type ? `catalog.html?type=${type}` : 'catalog.html'} data-collection-catalog>
       {children}
     </a>
   );
@@ -258,12 +275,73 @@ export function FavoritesPage({ children }) {
   );
 }
 
-export function ComparePage({ children }) {
-  const { comparison, changeSelection } = useCollections();
-  const { panel, moveFocus } = useRemoveFocus(comparison);
-  const products = comparison.map(id => productsById[id]);
+function ComparisonGroup({ type, ids, onRemove }) {
+  const products = ids.map(id => productsById[id]);
   const specsByProduct = products.map(product => new Map(product.specs));
   const specNames = [...new Set(specsByProduct.flatMap(specs => [...specs.keys()]))];
+
+  return (
+    <section className="comparison-group" aria-labelledby={`comparison-${type}`}>
+      <div className="comparison-toolbar">
+        <div>
+          <h2 id={`comparison-${type}`}>{productTypes[type]}</h2>
+          <p>{ids.length} из {COMPARE_LIMIT} товаров</p>
+        </div>
+        <CatalogLink type={type}>Товары категории</CatalogLink>
+      </div>
+      {ids.length > 1 && (
+        <p className="comparison-hint" data-products={ids.length}>Прокрутите таблицу в сторону, чтобы увидеть все товары.</p>
+      )}
+      <div className="comparison-scroll" role="region" aria-label={`Таблица сравнения: ${productTypes[type]}`} tabIndex={0}>
+        <table className="comparison-table" style={{ '--comparison-count': products.length }}>
+          <thead>
+            <tr>
+              <th scope="col">Параметр</th>
+              {products.map(product => (
+                <th key={product.id} scope="col">
+                  <a className="comparison-table__product" href={product.page}>
+                    <CollectionPhoto product={product} />
+                    {product.name}
+                  </a>
+                  <RemoveButton product={product} onClick={() => onRemove(product.id)} />
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Цена</th>
+              {products.map(product => <td key={product.id}><CollectionPrice product={product} /></td>)}
+            </tr>
+            <tr>
+              <th scope="row">Наличие</th>
+              {products.map(product => <td key={product.id}><CollectionStock product={product} /></td>)}
+            </tr>
+            <tr>
+              <th scope="row">Артикул</th>
+              {products.map(product => <td key={product.id}>{product.sku}</td>)}
+            </tr>
+            {specNames.map(spec => (
+              <tr key={spec}>
+                <th scope="row">{spec}</th>
+                {products.map((product, index) => <td key={product.id}>{specsByProduct[index].get(spec) ?? '—'}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
+export function ComparePage({ children }) {
+  const { comparison, comparisonGroups, changeSelection } = useCollections();
+  const { panel, moveFocus } = useRemoveFocus(comparison);
+
+  function remove(id) {
+    moveFocus(comparison.indexOf(id));
+    changeSelection('comparison', id, false);
+  }
 
   return (
     <>
@@ -271,66 +349,12 @@ export function ComparePage({ children }) {
       <section className="section page-intro collection-page" ref={panel}>
         <h1 className="section__title">Сравнение товаров</h1>
         <noscript><p>Включите JavaScript, чтобы сравнивать товары.</p></noscript>
-        {products.length === 0 ? (
+        {comparison.length === 0 ? (
           <CollectionEmpty title="Выберите товары для сравнения">
-            Нажмите «Сравнить» на карточках товаров. Можно добавить до {COMPARE_LIMIT} товаров.
+            Нажмите «Сравнить» на карточках товаров. В каждой категории можно сравнить до {COMPARE_LIMIT} моделей.
           </CollectionEmpty>
-        ) : (
-          <>
-            <div className="comparison-toolbar">
-              <p>{products.length} из {COMPARE_LIMIT} товаров</p>
-              <CatalogLink>В каталог</CatalogLink>
-            </div>
-            {products.length > 1 && (
-              <p className="comparison-hint" data-products={products.length}>Прокрутите таблицу в сторону, чтобы увидеть все товары.</p>
-            )}
-            <div className="comparison-scroll" role="region" aria-label="Таблица сравнения товаров" tabIndex={0}>
-              <table className="comparison-table" style={{ '--comparison-count': products.length }}>
-                <thead>
-                  <tr>
-                    <th scope="col">Параметр</th>
-                    {products.map((product, index) => (
-                      <th key={product.id} scope="col">
-                        <a className="comparison-table__product" href={product.page}>
-                          <CollectionPhoto product={product} />
-                          {product.name}
-                        </a>
-                        <RemoveButton product={product} onClick={() => {
-                          moveFocus(index);
-                          changeSelection('comparison', product.id, false);
-                        }} />
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <th scope="row">Цена</th>
-                    {products.map(product => <td key={product.id}><CollectionPrice product={product} /></td>)}
-                  </tr>
-                  <tr>
-                    <th scope="row">Наличие</th>
-                    {products.map(product => <td key={product.id}><CollectionStock product={product} /></td>)}
-                  </tr>
-                  <tr>
-                    <th scope="row">Категория</th>
-                    {products.map(product => <td key={product.id}>{productTypes[product.type]}</td>)}
-                  </tr>
-                  <tr>
-                    <th scope="row">Артикул</th>
-                    {products.map(product => <td key={product.id}>{product.sku}</td>)}
-                  </tr>
-                  {specNames.map(spec => (
-                    <tr key={spec}>
-                      <th scope="row">{spec}</th>
-                      {products.map((product, index) => <td key={product.id}>{specsByProduct[index].get(spec) ?? '—'}</td>)}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </>
-        )}
+        ) : Object.entries(comparisonGroups).filter(([, ids]) => ids.length > 0)
+          .map(([type, ids]) => <ComparisonGroup key={type} type={type} ids={ids} onRemove={remove} />)}
       </section>
     </>
   );

@@ -160,6 +160,19 @@
   white-space: nowrap;
 }
 
+.comparison-group + .comparison-group {
+  margin-top: clamp(32px, 5vw, 64px);
+}
+
+.comparison-toolbar h2 {
+  margin: 0 0 var(--space-xs);
+}
+
+.product-selection__button[aria-disabled="true"] {
+  color: var(--color-muted);
+  cursor: not-allowed;
+}
+
 .comparison-toolbar {
   display: flex;
   flex-wrap: wrap;
