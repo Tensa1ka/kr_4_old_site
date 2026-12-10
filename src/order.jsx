@@ -1,3 +1,4 @@
+import { catalogSavings, usePriceQuote } from './price-quote.jsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { MAX_QUANTITY, cartTotal, getCartItems } from '../js/cart.mjs';
 import { formatPrice } from '../js/product.mjs';
@@ -25,11 +26,13 @@ function useOrderDownload() {
 
   function create(fields, items) {
     if (current.current) URL.revokeObjectURL(current.current);
+    const savings = catalogSavings(items);
     const lines = [
       'Circuit Lane — черновик заявки',
       '',
       ...items.map(item => `${item.name} × ${item.quantity} — ${formatPrice(item.price * item.quantity)}`),
       `Сумма товаров: ${formatPrice(cartTotal(items))}`,
+      ...(savings > 0 ? [`Экономия: ${formatPrice(savings)}`] : []),
       '',
       `Имя: ${fields.get('name')}`,
       `Телефон: ${fields.get('phone')}`,
@@ -69,6 +72,10 @@ export function QuickOrderDialog({ product, onClose }) {
   const downloadLink = useRef(null);
   const available = useStorefrontAvailability();
   const [quantity, setQuantity] = useState(1);
+  const line = { ...product, quantity };
+  const quote = usePriceQuote([line], available);
+  const total = quote?.total ?? product.price * quantity;
+  const savings = quote?.savings ?? catalogSavings([line]);
   const draft = useOrderDownload();
   const { errors, handlers, hasSubmitErrors } = useFormValidation(fields => {
     draft.create(fields, [{ ...product, quantity }]);
@@ -101,7 +108,8 @@ export function QuickOrderDialog({ product, onClose }) {
       {available === null && <p role="status">Проверяем доступность оформления…</p>}
       {available === true && <div>
         <QuickQuantity quantity={quantity} setQuantity={setQuantity} />
-        <p className="order-cart__total" data-quick-total aria-live="polite">Сумма товаров: {formatPrice(product.price * quantity)}</p>
+        <p className="order-cart__total" data-quick-total aria-live="polite">Сумма товаров: {formatPrice(total)}</p>
+        {savings > 0 && <p>Экономия: {formatPrice(savings)}</p>}
         <a className="button button--primary" href={checkoutHref({ product: product.id, quantity })}>
           Перейти к оформлению
         </a>
@@ -118,7 +126,8 @@ export function QuickOrderDialog({ product, onClose }) {
         <FormField id="order-email" name="email" label="E-mail (необязательно)" type="email"
                     hint="Если укажете адрес, он появится в скачанном черновике." autoComplete="email" maxLength={254} error={errors['order-email']} />
         <QuickQuantity quantity={quantity} setQuantity={setQuantity} />
-        <p className="order-cart__total" data-quick-total aria-live="polite">Сумма товаров: {formatPrice(product.price * quantity)}</p>
+        <p className="order-cart__total" data-quick-total aria-live="polite">Сумма товаров: {formatPrice(total)}</p>
+        {savings > 0 && <p>Экономия: {formatPrice(savings)}</p>}
         {hasSubmitErrors && <ValidationNotice />}
         <div className="order-form__actions">
           <button className="button button--primary" type="submit">Подготовить заявку</button>
@@ -157,6 +166,8 @@ export function OrderPage() {
   const [orderError, setOrderError] = useState('');
   const [expiredLink, setExpiredLink] = useState('');
   const [submitted, setSubmitted] = useState(null);
+  const [directProduct, setDirectProduct] = useState(null);
+  const [directQuantity, setDirectQuantity] = useState(null);
   const lastRequest = useRef(null);
   const success = useRef(null);
   const draft = useOrderDownload();
@@ -168,6 +179,12 @@ export function OrderPage() {
   const initialQuantity = selectedProduct && quantities.includes(requestedQuantity) ? requestedQuantity : 1;
   const accountLink = signInHref({ cart: cartMode, product: selectedProduct, quantity: initialQuantity });
   const items = getCartItems(cart);
+  const quantity = Number(directQuantity ?? initialQuantity);
+  const directItems = quantities.includes(quantity) ? getCartItems({ [directProduct ?? selectedProduct]: quantity }) : [];
+  const previewItems = cartMode ? items : directItems;
+  const quote = usePriceQuote(submitted ? [] : previewItems, available);
+  const previewTotal = quote?.total ?? cartTotal(previewItems);
+  const orderSavings = quote?.savings ?? catalogSavings(previewItems);
 
   async function sendOrder(fields, orderItems) {
     if (pending) return;
@@ -244,6 +261,7 @@ export function OrderPage() {
                                aria-labelledby="order-confirmation-heading">
           <h2 id="order-confirmation-heading">Заказ №{submitted.id}</h2>
           <p>{orderStatus(submitted.status)}. Сумма товаров — {formatPrice(submitted.total)}.</p>
+          {submitted.savings > 0 && <p>Экономия: {formatPrice(submitted.savings)}</p>}
           <p>Оплата на сайте недоступна. {cartMode && 'Состав корзины сохранён.'}</p>
           <div className="checkout-confirmation__actions">
             <a className="button button--primary" href="account.html">К истории заказов</a>
@@ -258,7 +276,12 @@ export function OrderPage() {
           <DownloadLink href={draft.download} />
         </section>}
         {(available === false || user) && !submitted && <form className="order-form order-form--page" id="order-page-form"
-                                                               method="dialog" noValidate aria-busy={pending || undefined} {...handlers}>
+                                                               method="dialog" noValidate aria-busy={pending || undefined} {...handlers}
+                                                               onReset={event => {
+                                                                 handlers.onReset(event);
+                                                                 setDirectProduct(null);
+                                                                 setDirectQuantity(null);
+                                                               }}>
           <p className="order-form__note">Поля, отмеченные <span className="order-form__required">*</span>, обязательны для заполнения.</p>
           <fieldset className="order-form__fieldset" disabled={pending}>
             <legend className="order-form__legend">{user ? 'Контакты и доставка' : 'Контактные данные'}</legend>
@@ -279,10 +302,11 @@ export function OrderPage() {
             <legend className="order-form__legend">Заказ</legend>
             <div className="order-cart" data-order-cart hidden={!cartMode}>
               <ul className="order-cart__items" data-order-items>
-                {cartMode && items.map(item => <li key={item.id}>{item.name} × {item.quantity} — {formatPrice(item.price * item.quantity)}</li>)}
+                {cartMode && (quote?.items ?? items).map(item => <li key={item.id}>{item.name} × {item.quantity} — {formatPrice(item.lineTotal ?? item.price * item.quantity)}</li>)}
               </ul>
               <p className="order-cart__total" data-order-total>{cartMode && items.length > 0
-                ? `Сумма товаров: ${formatPrice(cartTotal(items))}` : ''}</p>
+                ? `Сумма товаров: ${formatPrice(previewTotal)}` : ''}</p>
+              {cartMode && orderSavings > 0 && <p>Экономия: {formatPrice(orderSavings)}</p>}
               <p data-order-empty hidden={items.length > 0}>Добавьте товары в корзину, чтобы оформить заявку.</p>
               <a href="cart.html">Вернуться в корзину</a>
             </div>
@@ -291,7 +315,7 @@ export function OrderPage() {
                 <label className="order-form__label" htmlFor="order-product">Товар<RequiredMark /></label>
                 <select className="order-form__select" id="order-product" name="product" aria-describedby="order-product-error"
                         aria-invalid={errors['order-product'] ? true : undefined} required disabled={cartMode}
-                        key={selectedProduct} defaultValue={selectedProduct}>
+                        value={directProduct ?? selectedProduct} onChange={event => setDirectProduct(event.target.value)}>
                   <option value="">Выберите товар</option>
                   {products.filter(item => item.inStock).map(item => (
                     <option value={item.id} key={item.id}>{item.name} – {formatPrice(item.price)}</option>
@@ -299,9 +323,14 @@ export function OrderPage() {
                 </select>
                 <FieldError id="order-product" error={errors['order-product']} />
               </div>
-              <FormField id="order-quantity" name="quantity" label="Количество" type="number" defaultValue={initialQuantity}
+              <FormField id="order-quantity" name="quantity" label="Количество" type="number"
+                          value={directQuantity ?? initialQuantity} onChange={event => setDirectQuantity(event.target.value)}
                           min={1} max={MAX_QUANTITY} hint={`От 1 до ${MAX_QUANTITY} единиц.`} disabled={cartMode} required
                           className="order-form__input order-form__input--short" error={errors['order-quantity']} />
+              {!cartMode && directItems.length > 0 && <div aria-live="polite">
+                <p className="order-cart__total" data-direct-total>Сумма товаров: {formatPrice(previewTotal)}</p>
+                {orderSavings > 0 && <p>Экономия: {formatPrice(orderSavings)}</p>}
+              </div>}
             </div>
             <FormField id="order-comment" name="comment" label="Комментарий (необязательно)" multiline rows={3}
                        className="order-form__textarea" maxLength={1000}

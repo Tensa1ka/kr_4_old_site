@@ -32,18 +32,25 @@ type orderRequest struct {
 }
 
 type orderItem struct {
-	ID       string `json:"id"`
-	Name     string `json:"name"`
-	Quantity int    `json:"quantity"`
-	Price    int64  `json:"price"`
+	ID              string `json:"id"`
+	Name            string `json:"name"`
+	Quantity        int    `json:"quantity"`
+	Price           int64  `json:"price"`
+	LineTotal       int64  `json:"lineTotal,omitempty"`
+	DiscountPercent int64  `json:"discountPercent,omitempty"`
+}
+
+type priceQuote struct {
+	Total   int64       `json:"total"`
+	Savings int64       `json:"savings"`
+	Items   []orderItem `json:"items"`
 }
 
 type order struct {
-	ID        string      `json:"id"`
-	Status    string      `json:"status"`
-	CreatedAt time.Time   `json:"createdAt"`
-	Total     int64       `json:"total"`
-	Items     []orderItem `json:"items"`
+	ID        string    `json:"id"`
+	Status    string    `json:"status"`
+	CreatedAt time.Time `json:"createdAt"`
+	priceQuote
 }
 
 func (r *orderRequest) normalize() string {
@@ -73,11 +80,15 @@ func (r *orderRequest) normalize() string {
 	if !requestIDPattern.MatchString(r.RequestID) {
 		return "Не удалось проверить номер запроса. Обновите страницу и повторите попытку."
 	}
-	if len(r.Items) == 0 || len(r.Items) > maxLineItems {
+	return validateRequestedItems(r.Items)
+}
+
+func validateRequestedItems(items []requestedItem) string {
+	if len(items) == 0 || len(items) > maxLineItems {
 		return "Проверьте список товаров в корзине."
 	}
-	seen := make(map[string]bool, len(r.Items))
-	for _, item := range r.Items {
+	seen := make(map[string]bool, len(items))
+	for _, item := range items {
 		if item.ID == "" || len(item.ID) > 100 || seen[item.ID] || item.Quantity < 1 || item.Quantity > maxQuantity {
 			return "Проверьте товары и их количество в корзине."
 		}

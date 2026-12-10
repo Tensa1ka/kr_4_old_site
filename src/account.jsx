@@ -34,10 +34,11 @@ export async function storefrontRequest(path, { method = 'GET', body, signal } =
   return data;
 }
 
-export function useStorefrontAvailability() {
+export function useStorefrontAvailability(enabled = true) {
   const [available, setAvailable] = useState(null);
 
   useEffect(() => {
+    if (!enabled) return;
     if (window.location.protocol === 'file:') {
       setAvailable(false);
       return;
@@ -55,7 +56,7 @@ export function useStorefrontAvailability() {
       clearTimeout(timeout);
       controller.abort();
     };
-  }, []);
+  }, [enabled]);
 
   return available;
 }
@@ -225,9 +226,10 @@ function OrderHistory({ onSessionExpired }) {
           <ul className="account-order__items">
             {order.items.map(item => <li key={item.id}>
               <span>{item.name} × {item.quantity}</span>
-              <span>{formatPrice(item.price * item.quantity)}</span>
+              <span>{formatPrice(item.lineTotal ?? item.price * item.quantity)}</span>
             </li>)}
           </ul>
+          {order.savings > 0 && <p>Экономия: {formatPrice(order.savings)}</p>}
           <p className="account-order__total"><span>Сумма заказа</span> <strong>{formatPrice(order.total)}</strong></p>
         </li>)}
       </ul>}

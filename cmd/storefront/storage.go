@@ -239,21 +239,15 @@ func (s *store) submitOrder(key string, request orderRequest, fingerprint string
 			return saved.Order, false, nil
 		}
 	}
+	quote, err := calculateOrderPrice(request.Items, catalog)
+	if err != nil {
+		return order{}, false, err
+	}
 	id, err := randomHex(16)
 	if err != nil {
 		return order{}, false, err
 	}
-	newOrder := order{ID: "CL-" + id, Status: orderSubmitted, CreatedAt: now}
-	for _, item := range request.Items {
-		product, exists := catalog[item.ID]
-		if !exists || !product.InStock {
-			return order{}, false, errUnavailable
-		}
-		newOrder.Items = append(newOrder.Items, orderItem{
-			ID: item.ID, Name: product.Name, Quantity: item.Quantity, Price: product.Price,
-		})
-		newOrder.Total += product.Price * int64(item.Quantity)
-	}
+	newOrder := order{ID: "CL-" + id, Status: orderSubmitted, CreatedAt: now, priceQuote: quote}
 	next := s.state
 	next.Orders = append(slices.Clone(s.state.Orders), storedOrder{
 		Order: newOrder, Email: person.Email, Name: request.Name, Phone: request.Phone,

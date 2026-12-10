@@ -109,6 +109,10 @@ func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			log.Println("storefront event=logout")
 			w.WriteHeader(http.StatusNoContent)
 		}
+	case "/api/quote":
+		if requireMethod(w, r, http.MethodPost) {
+			a.quote(w, r)
+		}
 	case "/api/orders":
 		switch r.Method {
 		case http.MethodGet:

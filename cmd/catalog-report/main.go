@@ -5,14 +5,18 @@ import (
 	"fmt"
 	"os"
 	"sort"
+
+	"github.com/Tensa1ka/kr_4_old_site/internal/pricing"
 )
 
 type product struct {
-	Name    string `json:"name"`
-	SKU     string `json:"sku"`
-	Type    string `json:"type"`
-	Price   int    `json:"price"`
-	InStock bool   `json:"inStock"`
+	ID       string `json:"id"`
+	OldPrice int64  `json:"oldPrice"`
+	Name     string `json:"name"`
+	SKU      string `json:"sku"`
+	Type     string `json:"type"`
+	Price    int64  `json:"price"`
+	InStock  bool   `json:"inStock"`
 }
 
 type catalog struct {
@@ -36,9 +40,24 @@ func main() {
 		os.Exit(1)
 	}
 
+	if len(os.Args) == 2 && os.Args[1] == "--prices" {
+		discounts := make(map[string]pricing.Discount)
+		for _, item := range data.Products {
+			if discount := pricing.Between(item.Price, item.OldPrice); discount.Amount > 0 {
+				discounts[item.ID] = discount
+			}
+		}
+		if err := json.NewEncoder(os.Stdout).Encode(discounts); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
+
 	counts := make(map[string]stockCount)
 	var unavailable []product
-	var available, minPrice, maxPrice int
+	var available int
+	var minPrice, maxPrice int64
 
 	for _, item := range data.Products {
 		category := data.Types[item.Type]

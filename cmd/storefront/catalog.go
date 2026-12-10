@@ -16,11 +16,12 @@ const (
 var productPage = regexp.MustCompile(`^product(?:-[1-9][0-9]*)?\.html$`)
 
 type product struct {
-	ID      string `json:"id"`
-	Page    string `json:"page"`
-	Name    string `json:"name"`
-	Price   int64  `json:"price"`
-	InStock bool   `json:"inStock"`
+	ID       string `json:"id"`
+	Page     string `json:"page"`
+	Name     string `json:"name"`
+	Price    int64  `json:"price"`
+	OldPrice int64  `json:"oldPrice"`
+	InStock  bool   `json:"inStock"`
 }
 
 func loadCatalog(path string) (map[string]product, error) {
@@ -38,7 +39,7 @@ func loadCatalog(path string) (map[string]product, error) {
 	catalog := make(map[string]product, len(products))
 	for _, item := range products {
 		_, duplicate := catalog[item.ID]
-		if item.ID == "" || duplicate || item.Name == "" || item.Price <= 0 || item.Price > maxPrice || !productPage.MatchString(item.Page) {
+		if item.ID == "" || duplicate || item.Name == "" || item.Price <= 0 || item.Price > maxPrice || item.OldPrice < 0 || item.OldPrice > maxPrice || !productPage.MatchString(item.Page) {
 			return nil, errors.New("catalog contains an invalid product")
 		}
 		catalog[item.ID] = item

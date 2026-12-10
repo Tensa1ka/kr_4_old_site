@@ -1,3 +1,4 @@
+import { catalogSavings, usePriceQuote } from './price-quote.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { MAX_QUANTITY, cartTotal, getCartItems, readCart } from '../js/cart.mjs';
 import { formatPrice } from '../js/product.mjs';
@@ -90,6 +91,9 @@ function ShareCart({ cart }) {
 export function CartPage() {
   const { cart, changeQuantity, announce } = useCart();
   const items = getCartItems(cart);
+  const quote = usePriceQuote(items);
+  const quotedItems = new Map(quote?.items.map(item => [item.id, item]));
+  const savings = quote?.savings ?? catalogSavings(items);
   const focusNext = useRef(false);
   const emptyLink = useRef(null);
   const removeButtons = useRef(new Map());
@@ -133,7 +137,7 @@ export function CartPage() {
                 <img src={`images/${item.photo}-320.avif`} alt="" width="320" height="240" loading="lazy" />
                 <div className="cart-item__details">
                   <a className="cart-item__name" href={item.page}>{item.name}</a>
-                  <p className="cart-item__unit-price">{formatPrice(item.price)} за шт.</p>
+                  <p className="cart-item__unit-price">{formatPrice(quotedItems.get(item.id)?.price ?? item.price)} за шт.</p>
                 </div>
                 <label className="cart-item__quantity-field">
                   <span>Количество</span>
@@ -142,7 +146,7 @@ export function CartPage() {
                     {quantities.map(value => <option key={value} value={value}>{value}</option>)}
                   </select>
                 </label>
-                <strong className="cart-item__subtotal">{formatPrice(item.price * item.quantity)}</strong>
+                <strong className="cart-item__subtotal">{formatPrice(quotedItems.get(item.id)?.lineTotal ?? item.price * item.quantity)}</strong>
                 <button className="cart-item__remove" type="button" aria-label={`Удалить — ${item.name}`}
                         ref={node => { if (node) removeButtons.current.set(item.id, node); else removeButtons.current.delete(item.id); }}
                         onClick={() => removeItem(item, index)}>Удалить</button>
@@ -153,7 +157,8 @@ export function CartPage() {
             <h2>Ваш заказ</h2>
             <dl className="cart-summary__values">
               <div><dt>Количество</dt><dd data-cart-units>{unitCount} шт.</dd></div>
-              <div><dt>Сумма товаров</dt><dd data-cart-total>{formatPrice(cartTotal(items))}</dd></div>
+              <div><dt>Сумма товаров</dt><dd data-cart-total>{formatPrice(quote?.total ?? cartTotal(items))}</dd></div>
+              {savings > 0 && <div><dt>Экономия</dt><dd data-cart-savings>{formatPrice(savings)}</dd></div>}
             </dl>
             <a className="button button--primary" href="order.html?source=cart">Перейти к оформлению</a>
             {items.length > 0 && <ShareCart cart={cart} />}

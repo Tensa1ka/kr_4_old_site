@@ -1,4 +1,5 @@
 import { build, transform } from 'esbuild';
+import { execFileSync } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { join } from 'node:path';
@@ -15,6 +16,12 @@ const common = {
 };
 
 try {
+  const discounts = execFileSync('go', ['run', './cmd/catalog-report', '--prices'], {
+    cwd: root,
+    input: JSON.stringify({ products }),
+  });
+  await writeFile(join(root, 'src/discounts.generated.json'), discounts);
+
   const renderer = join(temporary, 'render.mjs');
   await build({
     ...common,

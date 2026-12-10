@@ -1,6 +1,7 @@
+import discounts from './discounts.generated.json';
 import { productGuides } from './product-guides.mjs';
 import { productQuestions } from './store-faq.jsx';
-import { calculateDiscount, formatPrice, getProductStatus } from '../js/product.mjs';
+import { formatPrice, getProductStatus } from '../js/product.mjs';
 import { productsById } from './products.mjs';
 import { collections, productTypes } from './catalog.mjs';
 import { useCart } from './cart-context.jsx';
@@ -21,7 +22,7 @@ function categoryLabel(product) {
 
 function badgeFor(product) {
   if (!product.inStock) return { type: 'sold-out', variant: 'sold-out', label: 'Нет в наличии' };
-  const discount = calculateDiscount(product.price, product.oldPrice);
+  const discount = discounts[product.id]?.percent;
   if (discount) return { type: 'sale', variant: 'discount', label: `Скидка −${discount}%` };
   if (product.featured) return { type: 'hit', variant: 'featured', label: 'Хит' };
   if (product.collection === 'new') return { type: 'new', variant: 'new', label: 'Новинка' };
