@@ -1,5 +1,5 @@
 const root = document.getElementById('storefront');
-const { page, cartStorageKey, collectionsStorageKey, productSummary } = root.dataset;
+const { page, cartStorageKey, collectionsStorageKey } = root.dataset;
 const actions = '[data-cart-add], [data-storefront-action], [data-quick-order]';
 const eagerPages = ['account.html', 'favorites.html', 'compare.html', 'order.html'];
 const queued = [];
@@ -91,7 +91,6 @@ root.addEventListener('focusin', preloadForInteraction, true);
 root.addEventListener('click', onClick, true);
 root.addEventListener('submit', onSubmit, true);
 
-if (productSummary) console.info(productSummary);
 if (location.protocol === 'file:' || eagerPages.includes(page)
     || (location.search && (page === 'catalog.html' || page === 'cart.html'))) {
   loadStorefront();

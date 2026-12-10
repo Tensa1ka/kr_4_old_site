@@ -66,13 +66,13 @@ function ShareCart({ cart }) {
     setLink(url.href);
     try {
       await navigator.clipboard.writeText(url.href);
-      announce('Ссылка на корзину скопирована.');
+      announce('Ссылка на корзину скопирована.', 'cart_link_copied');
     } catch {
       requestAnimationFrame(() => {
         input.current?.focus();
         input.current?.select();
       });
-      announce('Скопируйте ссылку из поля.');
+      announce('Скопируйте ссылку из поля.', 'cart_link_shown');
     }
   }
 

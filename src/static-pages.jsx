@@ -1,3 +1,5 @@
+import { address, email, phone, phoneHref } from './store-info.mjs';
+import { contactQuestions } from './store-faq.jsx';
 import { useState } from 'react';
 import { Breadcrumbs } from './layout.jsx';
 import { Faq, ProductCard, ProductPhoto } from './product-views.jsx';
@@ -53,15 +55,7 @@ export function HomePage({ onQuickOrder }) {
   );
 }
 
-const address = 'Москва, Лесная улица, 5';
 const coordinates = '37.586886,55.777783';
-const phone = '+7 945 122 34 56';
-const email = 'info@circuitlane.mail';
-const contactQuestions = [
-  ['Как собрать заказ?', 'Добавьте доступные товары из каталога в корзину. Там можно изменить количество, удалить позиции и проверить сумму товаров.'],
-    ['Что происходит после оформления?', 'Заказ, отправленный через личный кабинет, появляется в истории заказов. Продавец связывается с вами для подтверждения, согласования доставки и оплаты.'],
-  ['Как уточнить доставку и оплатить?', 'Стоимость и сроки доставки пока не опубликованы. Онлайн-оплата пока недоступна.'],
-];
 
 export function ContactsPage() {
   const [mapVisible, setMapVisible] = useState(false);
@@ -82,7 +76,7 @@ export function ContactsPage() {
             <dl className="store-contact__links">
               <div>
                 <dt>Телефон</dt>
-                <dd><a href={`tel:${phone.replace(/[^+\d]/g, '')}`}>{phone}</a></dd>
+                <dd><a href={phoneHref}>{phone}</a></dd>
               </div>
               <div>
                 <dt>E-mail</dt>
@@ -102,7 +96,7 @@ export function ContactsPage() {
         </div>
       </section>
       <section className="section product-detail" id="feedback">
-        <h2 className="section__title">Заказ и оплата</h2>
+        <h2 className="section__title">Вопросы о заказе, доставке и оплате</h2>
         <Faq entries={contactQuestions} firstOpen />
       </section>
     </>

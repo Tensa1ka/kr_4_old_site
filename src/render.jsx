@@ -2,6 +2,7 @@ import { renderToString } from 'react-dom/server';
 import { cartStorageKey } from '../js/cart.mjs';
 import { COLLECTIONS_STORAGE_KEY } from './collections.jsx';
 import { App, pages } from './app.jsx';
+import { themeBootstrap } from './theme.mjs';
 
 export function renderPages(styles, bootstrap) {
   return Object.entries(pages).map(([page, info]) => {
@@ -14,6 +15,7 @@ export function renderPages(styles, bootstrap) {
           {page === 'account.html' && <meta name="robots" content="noindex, follow" />}
           <title>{info.title}</title>
           <link rel="icon" href="favicon.ico" sizes="any" />
+          <script>{themeBootstrap}</script>
           <style>{styles.trim()}</style>
           <meta property="og:type" content="website" />
           <meta property="og:title" content={info.title} />
@@ -21,8 +23,7 @@ export function renderPages(styles, bootstrap) {
         </head>
         <body id="top">
           <div id="storefront" data-page={page} data-cart-storage-key={cartStorageKey}
-               data-collections-storage-key={COLLECTIONS_STORAGE_KEY}
-               data-product-summary={info.productSummary}><App page={page} /></div>
+               data-collections-storage-key={COLLECTIONS_STORAGE_KEY}><App page={page} /></div>
           <script>{bootstrap.trim()}</script>
         </body>
       </html>

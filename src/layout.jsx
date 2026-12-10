@@ -1,5 +1,8 @@
 import { Fragment } from 'react';
 import { useCart } from './cart-context.jsx';
+import { logAction } from './action-log.mjs';
+import { address, email, phone, phoneHref } from './store-info.mjs';
+import { toggleTheme } from './theme.mjs';
 
 const links = [
   ['index.html', 'Главная'],
@@ -30,6 +33,14 @@ function Header({ page }) {
                   </li>
                 );
               })}
+              <li>
+                <button type="button" className="site-nav__link theme-toggle" data-storefront-action
+                        onClick={() => logAction(`theme_${toggleTheme()}`)}>
+                  <span className="theme-toggle__icon" aria-hidden="true" />
+                  <span className="theme-toggle__to-dark">Тёмная тема</span>
+                  <span className="theme-toggle__to-light">Светлая тема</span>
+                </button>
+              </li>
             </ul>
           </nav>
           <div className="site-header__actions">
@@ -49,18 +60,30 @@ function Footer({ home }) {
   return (
     <footer className="site-footer" id={home ? 'contacts' : undefined}>
       <div className="site-footer__inner">
-        <div>
+        <div className="site-footer__brand">
           <a className="site-footer__logo" href="index.html">Circuit<span> Lane</span></a>
-          <p className="site-footer__text">Электроника и аксессуары</p>
-          <p className="site-footer__text">© 2026 Circuit Lane. Все права защищены.</p>
+          <p className="site-footer__text">Аудио, техника для работы и аксессуары для зарядки.</p>
         </div>
-        <nav className="site-footer__nav" aria-label="Навигация в подвале">
-          <a href="catalog.html">Каталог</a>
-          <a href="contacts.html">Контакты</a>
-          <a href="account.html">Личный кабинет</a>
-          <a href="cart.html">Корзина</a>
+        <nav className="site-footer__nav" aria-label="Выбор товаров">
+          <h2>Выбор товаров</h2>
+          <a href="catalog.html">Весь каталог</a>
+          <a href="catalog.html?in-stock=yes">В наличии</a>
+          <a href="favorites.html">Избранное</a>
+          <a href="compare.html">Сравнение</a>
         </nav>
-        <a className="to-top" href="#top">Наверх</a>
+        <nav className="site-footer__nav" aria-label="Помощь с заказом">
+          <h2>Покупателям</h2>
+          <a href="cart.html">Корзина</a>
+          <a href="account.html">Личный кабинет</a>
+          <a href="contacts.html#feedback">Заказ и оплата</a>
+        </nav>
+        <div className="site-footer__nav">
+          <h2>Контакты</h2>
+          <a href={phoneHref}>{phone}</a>
+          <a href={`mailto:${email}`}>{email}</a>
+          <a href="contacts.html">{address}</a>
+        </div>
+        <p className="site-footer__copyright">© 2026 Circuit Lane</p>
       </div>
     </footer>
   );
@@ -91,7 +114,8 @@ export function Layout({ page, children }) {
       <Header page={page} />
       <main className="site-main" id="main-content" tabIndex={-1}>{children}</main>
       <Footer home={page === 'index.html'} />
-      <p className="cart-notice" data-cart-notice role="status">{notice}</p>
+      <a className="to-top" href="#top">Наверх</a>
+      <p className="storefront-status" role="status">{notice}</p>
     </>
   );
 }

@@ -76,7 +76,7 @@ export function CollectionsProvider({ children }) {
 
     if (shouldSelect && list === 'comparison' && ids.length >= COMPARE_LIMIT) {
       apply(current);
-      announce(`Можно сравнить до ${COMPARE_LIMIT} товаров. Уберите один, чтобы добавить другой.`);
+      announce(`Можно сравнить до ${COMPARE_LIMIT} товаров. Уберите один, чтобы добавить другой.`, 'comparison_limit');
       return;
     }
 
@@ -94,7 +94,8 @@ export function CollectionsProvider({ children }) {
     }
 
     apply(next);
-    announce(storageFailed.current ? `${message} Изменение сохранено только на этой странице.` : message);
+    announce(storageFailed.current ? `${message} Изменение сохранено только на этой странице.` : message,
+      `${list}_${shouldSelect ? 'added' : 'removed'}`);
   }
 
   return <CollectionsContext.Provider value={{ ...selection, changeSelection }}>{children}</CollectionsContext.Provider>;

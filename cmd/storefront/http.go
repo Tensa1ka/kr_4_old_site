@@ -21,6 +21,7 @@ type app struct {
 	publicOrigin string
 	dummy        passwordDigest
 	auth         authLimiter
+	events       eventWindow
 }
 
 func newApp(s *store, catalog map[string]product, static http.Handler, publicOrigin string) (*app, error) {
@@ -71,6 +72,10 @@ func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	key := readSessionKey(r, secure)
 	now := time.Now().UTC()
 	switch r.URL.Path {
+	case "/api/events":
+		if requireMethod(w, r, http.MethodPost) {
+			a.recordEvent(w, r, now)
+		}
 	case "/api/status":
 		if requireMethod(w, r, http.MethodGet) {
 			writeJSON(w, http.StatusOK, struct {
@@ -101,6 +106,7 @@ func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			writeSessionCookie(w, "", secure, now)
+			log.Println("storefront event=logout")
 			w.WriteHeader(http.StatusNoContent)
 		}
 	case "/api/orders":
@@ -270,6 +276,7 @@ func (a *app) register(w http.ResponseWriter, r *http.Request, previousKey strin
 		return
 	}
 	writeSessionCookie(w, token, secure, now)
+	log.Println("storefront event=registered")
 	writeJSON(w, http.StatusCreated, userResponse{person})
 }
 
@@ -306,6 +313,7 @@ func (a *app) login(w http.ResponseWriter, r *http.Request, previousKey string, 
 		return
 	}
 	writeSessionCookie(w, token, secure, now)
+	log.Println("storefront event=login")
 	writeJSON(w, http.StatusOK, userResponse{account.user})
 }
 
@@ -335,6 +343,7 @@ func (a *app) submitOrder(w http.ResponseWriter, r *http.Request, key string, no
 	default:
 		status := http.StatusOK
 		if created {
+			log.Println("storefront event=order_submitted")
 			status = http.StatusCreated
 		}
 		writeJSON(w, status, struct {

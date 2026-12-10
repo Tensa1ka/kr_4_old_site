@@ -1,3 +1,5 @@
+import { productGuides } from './product-guides.mjs';
+import { productQuestions } from './store-faq.jsx';
 import { calculateDiscount, formatPrice, getProductStatus } from '../js/product.mjs';
 import { productsById } from './products.mjs';
 import { collections, productTypes } from './catalog.mjs';
@@ -105,13 +107,7 @@ export function ProductCard({ product, view = 'related', priority = false, onQui
   );
 }
 
-const questions = [
-  ['Как подготовить заявку?', 'Добавьте доступные товары в корзину, проверьте количество и перейдите к оформлению. После проверки контактных данных заявку можно скачать.'],
-  ['Что делать, если товара нет в наличии?', 'Посмотрите альтернативы на странице товара. Другие варианты можно найти в каталоге с фильтром «Только в наличии».'],
-  ['Можно ли оплатить онлайн?', 'Витрина поддерживает подбор товаров и сохранение заявки. Онлайн-оплата пока недоступна.'],
-];
-
-export function Faq({ entries = questions, firstOpen = false }) {
+export function Faq({ entries = productQuestions, firstOpen = false }) {
   return (
     <div className="faq">
       {entries.map(([question, answer], index) => (
@@ -127,6 +123,7 @@ export function Faq({ entries = questions, firstOpen = false }) {
 export function ProductPage({ product, onQuickOrder }) {
   const badge = badgeFor(product);
   const status = getProductStatus(product);
+  const guide = productGuides[product.id];
   const specs = [
     ['Категория', categoryLabel(product)],
     ['Артикул', product.sku],
@@ -162,6 +159,7 @@ export function ProductPage({ product, onQuickOrder }) {
           </div>
           <ProductSelection product={product} />
           <nav className="product__links" aria-label="Разделы страницы товара">
+            <a href="#description">Описание</a>
             <a href="#specs">Характеристики</a>
             <a href="#faq">Вопросы и ответы</a>
           </nav>
@@ -169,9 +167,15 @@ export function ProductPage({ product, onQuickOrder }) {
       </article>
 
       <StockAlternatives product={product} />
-      <section className="section product-detail">
-        <h2 className="section__title">Описание</h2>
-        <p>{product.details}</p>
+      <section className="section product-detail product-description" id="description" aria-labelledby="description-title">
+        <h2 className="section__title" id="description-title">Описание</h2>
+        <div className="product-description__intro">
+          <p>{product.details}</p>
+        </div>
+        {guide && <div className="product-description__guide">
+          <div><h3>В повседневном использовании</h3><p>{guide[0]}</p></div>
+          <div><h3>Перед покупкой</h3><p>{guide[1]}</p></div>
+        </div>}
       </section>
       <section className="section product-detail" id="specs">
         <h2 className="section__title">Характеристики</h2>

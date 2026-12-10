@@ -25,7 +25,7 @@ try {
     packages: 'external',
   });
   const { renderPages } = await import(pathToFileURL(renderer).href);
-  const stylesheets = ['style.css', 'discovery.css', 'collections.css', 'account.css', 'commerce.css'];
+  const stylesheets = ['style.css', 'discovery.css', 'collections.css', 'account.css', 'commerce.css', 'experience.css'];
   const source = (await Promise.all(stylesheets.map(file => readFile(join(root, 'css', file), 'utf8')))).join('\n');
   const { code: styles } = await transform(source.replaceAll('url("../fonts/', 'url("fonts/'), {
     loader: 'css',
