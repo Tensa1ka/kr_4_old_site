@@ -3,7 +3,6 @@ package main
 import (
 	"encoding/json"
 	"errors"
-	"fmt"
 	"maps"
 	"os"
 	"path/filepath"
@@ -64,10 +63,7 @@ type store struct {
 }
 
 func openStore(dir string) (*store, error) {
-	if err := os.MkdirAll(dir, 0700); err != nil {
-		return nil, err
-	}
-	if err := checkPrivateDirectory(dir); err != nil {
+	if err := prepareDataDirectory(dir); err != nil {
 		return nil, err
 	}
 	lock := flock.New(filepath.Join(dir, "store.lock"), flock.SetPermissions(0600))
@@ -97,31 +93,16 @@ func openStore(dir string) (*store, error) {
 	return s, nil
 }
 
-func checkPrivateDirectory(dir string) error {
-	info, err := os.Lstat(dir)
-	if err != nil {
-		return err
-	}
-	if !info.IsDir() || info.Mode().Perm()&0077 != 0 {
-		return fmt.Errorf("storefront data directory must be a private directory (mode 0700): %s", dir)
-	}
-	return nil
-}
-
 func loadState(dir string) (state, error) {
 	var loaded state
 	if err := checkPrivateDirectory(dir); err != nil {
 		return loaded, err
 	}
 	path := filepath.Join(dir, "store.json")
-	info, err := os.Lstat(path)
-	if err != nil {
+	if err := checkPrivateStateFile(path); err != nil {
 		return loaded, err
 	}
-	if !info.Mode().IsRegular() || info.Mode().Perm()&0077 != 0 {
-		return loaded, errors.New("storefront data file must be a private regular file (mode 0600)")
-	}
-	data, err := os.ReadFile(path)
+	data, err := readStateFile(path)
 	if err != nil {
 		return loaded, err
 	}
@@ -137,17 +118,15 @@ func loadState(dir string) (state, error) {
 // commit replaces the snapshot while holding the store mutex. Previously visible
 // records stay intact if an operation fails before the rename.
 func (s *store) commit(next state) error {
-	dir, err := os.Open(s.dir)
-	if err != nil {
-		return err
-	}
-	defer dir.Close()
 	file, err := os.CreateTemp(s.dir, ".store-*")
 	if err != nil {
 		return err
 	}
 	defer os.Remove(file.Name())
 	defer file.Close()
+	if err := protectStateFile(file.Name()); err != nil {
+		return err
+	}
 	if err := json.NewEncoder(file).Encode(next); err != nil {
 		return err
 	}
@@ -157,11 +136,11 @@ func (s *store) commit(next state) error {
 	if err := file.Close(); err != nil {
 		return err
 	}
-	if err := os.Rename(file.Name(), filepath.Join(s.dir, "store.json")); err != nil {
+	if err := replaceStateFile(file.Name(), filepath.Join(s.dir, "store.json")); err != nil {
 		return err
 	}
 	s.state = next
-	return dir.Sync()
+	return syncStateDirectory(s.dir)
 }
 
 func (s *store) registeredAccount(email string) (account, bool) {

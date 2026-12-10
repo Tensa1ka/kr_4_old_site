@@ -130,9 +130,8 @@ func TestAuthenticationAndSessionLifecycle(t *testing.T) {
 	if bytes.Contains(persisted, []byte(testPassword)) || bytes.Contains(persisted, []byte(newCookie.Value)) {
 		t.Fatal("plaintext credential persisted")
 	}
-	info, err := os.Stat(filepath.Join(dir, "store.json"))
-	if err != nil || info.Mode().Perm() != 0600 {
-		t.Fatalf("unexpected data file permissions: %v, %v", info, err)
+	if err := checkPrivateStateFile(filepath.Join(dir, "store.json")); err != nil {
+		t.Fatalf("unexpected data file permissions: %v", err)
 	}
 	if concurrent, err := openStore(dir); err == nil {
 		_ = concurrent.lock.Close()
