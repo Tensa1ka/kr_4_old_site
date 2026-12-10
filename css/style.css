@@ -192,25 +192,7 @@ a:focus-visible {
   background-color: var(--color-surface);
 }
 
-.site-header__cart,
-.site-header__cart:hover {
-  justify-self: end;
-  padding: 10px 14px;
-  color: var(--color-white);
-  background-color: var(--color-primary);
-  border-radius: var(--radius-sm);
-  font-size: 14px;
-  font-weight: 800;
-  text-align: center;
-  text-decoration: none;
-}
-
-.site-header__cart:hover {
-  background-color: var(--color-primary-dark);
-}
-
-.site-nav__link[aria-current="page"],
-.site-header__cart[aria-current="page"] {
+.site-nav__link[aria-current="page"] {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -1473,11 +1455,6 @@ a:focus-visible {
     font-size: 23px;
   }
 
-  .site-header__cart {
-    grid-area: 1 / 2;
-    padding-inline: 10px;
-  }
-
   .site-nav {
     grid-column: 1 / -1;
   }
@@ -1591,22 +1568,6 @@ a:focus-visible {
 
 
 /* Корзина и оформление */
-.site-header__cart {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-sm);
-}
-
-.site-header__count {
-  min-width: 22px;
-  padding: 1px 6px;
-  border-radius: 999px;
-  color: var(--color-primary);
-  background: #f4ddc5;
-  text-align: center;
-  font-size: 12px;
-}
-
 .cart-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(270px, 340px);

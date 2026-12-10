@@ -1,15 +1,30 @@
 import { Fragment } from 'react';
 import { useCart } from './cart-context.jsx';
 import { logAction } from './action-log.mjs';
-import { address, email, openingHours, phone, phoneHref, telegramHref, whatsAppHref } from './store-info.mjs';
+import { address, email, openingHours, phone, phoneHref, socialContacts } from './store-info.mjs';
+import { Icon } from './icons.jsx';
+import { ShopChat } from './shop-chat.jsx';
 import { toggleTheme } from './theme.mjs';
 
 const links = [
   ['index.html', 'Главная'],
   ['catalog.html', 'Каталог'],
-  ['favorites.html', 'Избранное'],
-  ['compare.html', 'Сравнение'],
+  ['about.html', 'О нас'],
   ['contacts.html', 'Контакты'],
+];
+
+const headerActions = [
+  ['favorites.html', 'Избранное', 'heart'],
+  ['compare.html', 'Сравнение', 'compare'],
+  ['account.html', 'Личный кабинет', 'account'],
+];
+
+const footerContacts = [
+  { icon: 'pin', label: address, href: 'contacts.html' },
+  { icon: 'phone', label: phone, href: phoneHref },
+  { icon: 'clock', label: `Часы работы — ${openingHours}` },
+  { icon: 'mail', label: email, href: `mailto:${email}` },
+  ...socialContacts,
 ];
 
 function Header({ page }) {
@@ -33,21 +48,29 @@ function Header({ page }) {
                   </li>
                 );
               })}
-              <li>
-                <button type="button" className="site-nav__link theme-toggle" data-storefront-action
-                        onClick={() => logAction(`theme_${toggleTheme()}`)}>
-                  <span className="theme-toggle__icon" aria-hidden="true" />
-                  <span className="theme-toggle__to-dark">Тёмная тема</span>
-                  <span className="theme-toggle__to-light">Светлая тема</span>
-                </button>
-              </li>
             </ul>
           </nav>
           <div className="site-header__actions">
-            <a className="site-header__account" href="account.html"
-               aria-current={page === 'account.html' ? 'page' : undefined}>Кабинет</a>
-            <a className="site-header__cart" href="cart.html" aria-current={page === 'cart.html' ? 'page' : undefined}>
-              Корзина <span className="site-header__count" data-cart-count hidden={!count}>{count}</span>
+            <button type="button" className="header-icon" data-storefront-action
+                    title="Переключить тему" onClick={() => logAction(`theme_${toggleTheme()}`)}>
+              <Icon name="moon" className="theme-icon--moon" />
+              <Icon name="sun" className="theme-icon--sun" />
+              <span className="theme-label theme-label--dark">Тёмная тема</span>
+              <span className="theme-label theme-label--light">Светлая тема</span>
+            </button>
+            {headerActions.map(([href, label, icon]) => (
+              <a key={href} className="header-icon" href={href} title={label} aria-label={label}
+                 aria-current={page === href ? 'page' : undefined}>
+                <Icon name={icon} />
+              </a>
+            ))}
+            <a className="header-icon header-icon--cart" href="cart.html" title="Корзина"
+               aria-label={count ? `Корзина, товаров: ${count}` : 'Корзина'}
+               aria-current={page === 'cart.html' ? 'page' : undefined}>
+              <Icon name="cart" />
+              <span className="site-header__count" data-cart-count hidden={!count} aria-hidden="true">
+                {count > 99 ? '99+' : count}
+              </span>
             </a>
           </div>
         </div>
@@ -76,16 +99,19 @@ function Footer({ home }) {
           <a href="cart.html">Корзина</a>
           <a href="account.html">Личный кабинет</a>
           <a href="contacts.html#feedback">Заказ и оплата</a>
+          <a href="about.html">О нас</a>
         </nav>
-        <div className="site-footer__nav">
-          <h2>Контакты</h2>
-          <a href="contacts.html">{address}</a>
-          <a href={phoneHref}>{phone}</a>
-          <span>Часы работы — {openingHours}</span>
-          <a href={`mailto:${email}`}>{email}</a>
-          <a href={whatsAppHref}>WhatsApp</a>
-          <a href={telegramHref}>Telegram</a>
-        </div>
+        <section className="site-footer__nav site-footer__contacts" aria-labelledby="footer-contacts-title">
+          <h2 id="footer-contacts-title">Контакты</h2>
+          <ul>
+            {footerContacts.map(({ icon, label, href }) => (
+              <li key={icon}>
+                <Icon name={icon} />
+                {href ? <a href={href}>{label}</a> : <span>{label}</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
         <p className="site-footer__copyright">© 2026 Circuit Lane. Все права защищены.</p>
       </div>
     </footer>
@@ -118,6 +144,7 @@ export function Layout({ page, children }) {
       <main className="site-main" id="main-content" tabIndex={-1}>{children}</main>
       <Footer home={page === 'index.html'} />
       <a className="to-top" href="#top">Наверх</a>
+      <ShopChat />
       <p className="storefront-status" role="status">{notice}</p>
     </>
   );

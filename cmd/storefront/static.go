@@ -26,7 +26,7 @@ func newStaticFiles(root string, catalog map[string]product) (*staticFiles, erro
 	}
 	files := &staticFiles{root: root, paths: map[string]string{"/": "index.html"}}
 	for _, filename := range []string{
-		"index.html", "catalog.html", "contacts.html", "cart.html", "order.html", "account.html",
+		"index.html", "catalog.html", "contacts.html", "about.html", "cart.html", "order.html", "account.html",
 		"compare.html", "favorites.html", "favicon.ico", "js/storefront.js", "css/style.css",
 		"fonts/manrope-cyrillic-wght-normal.woff2", "fonts/manrope-latin-wght-normal.woff2",
 		"images/preview.jpg",

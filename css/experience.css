@@ -87,38 +87,6 @@ body, .site-header, .site-nav__link, .site-header__account, .site-header__cart,
     box-shadow var(--transition);
 }
 
-.theme-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  border: 0;
-  background: transparent;
-  font-family: inherit;
-  cursor: pointer;
-}
-
-.theme-toggle__icon {
-  display: block;
-  width: 13px;
-  height: 13px;
-  border: 2px dotted currentColor;
-  border-radius: 50%;
-}
-
-.theme-toggle__to-light,
-:root[data-theme="dark"] .theme-toggle__to-dark {
-  display: none;
-}
-
-:root[data-theme="dark"] .theme-toggle__to-light {
-  display: inline;
-}
-
-:root[data-theme="dark"] .theme-toggle__icon {
-  border: 0;
-  box-shadow: inset -4px -2px currentColor;
-}
-
 .product-description__intro {
   padding: clamp(16px, 3vw, 28px);
   border: 1px solid var(--color-border);

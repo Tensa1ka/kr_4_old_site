@@ -21,7 +21,7 @@ func TestStaticAllowlistAndContentSecurityPolicy(t *testing.T) {
 	const script = `console.log("bootstrap")`
 	for path, content := range map[string]string{
 		"index.html": "<script>" + script + "</script>", "contacts.html": "<h1>Contacts</h1>",
-		"images/pexels/headphones.avif": "image fixture", "data/catalog.json": "catalog fixture",
+		"about.html": "<h1>О нас</h1>", "images/pexels/headphones.avif": "image fixture", "data/catalog.json": "catalog fixture",
 		".storefront-data/store.json": "private database fixture", "js/unused.js": "unused script",
 	} {
 		if err := os.WriteFile(filepath.Join(root, path), []byte(content), 0600); err != nil {
@@ -44,7 +44,7 @@ func TestStaticAllowlistAndContentSecurityPolicy(t *testing.T) {
 	for _, path := range []string{"/data/catalog.json", "/.storefront-data/store.json", "/images/pexels/../../data/catalog.json", "/favicon.ico", "/js/unused.js", "/images/"} {
 		t.Run(path, func(t *testing.T) { expectStatus(t, get(path), http.StatusNotFound) })
 	}
-	for _, path := range []string{"/", "/index.html", "/contacts.html", "/images/pexels/headphones.avif"} {
+	for _, path := range []string{"/", "/index.html", "/contacts.html", "/about.html", "/images/pexels/headphones.avif"} {
 		t.Run(path, func(t *testing.T) { expectStatus(t, get(path), http.StatusOK) })
 	}
 	digest := sha256.Sum256([]byte(script))
