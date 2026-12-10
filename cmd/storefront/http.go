@@ -90,9 +90,15 @@ func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if requireMethod(w, r, http.MethodPost) {
 			a.login(w, r, key, secure, now)
 		}
-	case "/api/me":
+	case "/api/me", "/api/session":
 		if requireMethod(w, r, http.MethodGet) {
 			person, ok := a.store.personForSession(key, now)
+			if !ok && r.URL.Path == "/api/session" {
+				writeJSON(w, http.StatusOK, struct {
+					User *user `json:"user"`
+				}{})
+				return
+			}
 			if !ok {
 				writeError(w, http.StatusUnauthorized, "Войдите в личный кабинет.")
 				return

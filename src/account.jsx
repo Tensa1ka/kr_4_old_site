@@ -73,7 +73,7 @@ export function useStorefrontSession(available) {
   useEffect(() => {
     if (!available) return;
     const controller = new AbortController();
-    storefrontRequest('me', { signal: controller.signal })
+    storefrontRequest('session', { signal: controller.signal })
       .then(({ user }) => { if (!controller.signal.aborted) setSession({ user, error: '' }); })
       .catch(error => {
         if (controller.signal.aborted) return;

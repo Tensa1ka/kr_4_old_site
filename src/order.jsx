@@ -179,12 +179,14 @@ export function OrderPage() {
   const initialQuantity = selectedProduct && quantities.includes(requestedQuantity) ? requestedQuantity : 1;
   const accountLink = signInHref({ cart: cartMode, product: selectedProduct, quantity: initialQuantity });
   const items = getCartItems(cart);
+  const previewProduct = directProduct ?? selectedProduct;
   const quantity = Number(directQuantity ?? initialQuantity);
-  const directItems = quantities.includes(quantity) ? getCartItems({ [directProduct ?? selectedProduct]: quantity }) : [];
+  const directItems = previewProduct && quantities.includes(quantity) ? getCartItems({ [previewProduct]: quantity }) : [];
   const previewItems = cartMode ? items : directItems;
-  const quote = usePriceQuote(submitted ? [] : previewItems, available);
+  const quote = usePriceQuote(user && !submitted ? previewItems : [], available);
   const previewTotal = quote?.total ?? cartTotal(previewItems);
   const orderSavings = quote?.savings ?? catalogSavings(previewItems);
+  const checkingSession = available === null || (available && user === undefined && !sessionError);
 
   async function sendOrder(fields, orderItems) {
     if (pending) return;
@@ -243,15 +245,13 @@ export function OrderPage() {
       <section className="section order-page">
         <h1 className="section__title">Оформление заявки</h1>
         <noscript><p>Включите JavaScript, чтобы оформить заявку или скачать черновик.</p></noscript>
-        {available === null || (available && user === undefined && !sessionError)
-          ? <p role="status">Проверяем доступность оформления…</p> : null}
         {available === false && <p>Проверьте состав заказа и контакты, затем скачайте черновик. Отправка заявки и регистрация доступны на Go-сервере.</p>}
         {user && !submitted && <p>Проверьте состав заказа и укажите адрес доставки. Оплата на сайте недоступна.</p>}
 
         {sessionError && <ErrorNotice title="Не удалось открыть оформление" message={sessionError}>
           <button className="button button--secondary" type="button" onClick={retry}>Повторить</button>
         </ErrorNotice>}
-        {available && user === null && <div className="checkout-panel">
+        {(checkingSession || (available && user === null)) && <div className="checkout-panel" aria-busy={checkingSession || undefined}>
           <h2>Войдите, чтобы оформить заказ</h2>
           <p>В личном кабинете можно отправить заявку и просмотреть историю заказов.</p>
           <a className="button button--primary" href={accountLink}>Войти или зарегистрироваться</a>

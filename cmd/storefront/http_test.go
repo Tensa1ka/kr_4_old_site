@@ -90,6 +90,11 @@ func TestAuthenticationAndSessionLifecycle(t *testing.T) {
 		return api(handler, http.MethodGet, "/api/me", "", nil, cookie)
 	}
 	expectStatus(t, me(nil), http.StatusUnauthorized)
+	guestSession := api(handler, http.MethodGet, "/api/session", "", nil, nil)
+	expectStatus(t, guestSession, http.StatusOK)
+	if guestSession.Body.String() != "{\"user\":null}\n" {
+		t.Fatalf("unexpected guest session response: %s", guestSession.Body.String())
+	}
 	cookie := registerUser(t, handler, "BUYER@EXAMPLE.COM")
 	if cookie.Name != "__Host-circuit_lane_session" || !cookie.HttpOnly || !cookie.Secure || cookie.SameSite != http.SameSiteStrictMode || cookie.Path != "/" {
 		t.Fatalf("missing cookie security attributes: %+v", cookie)
@@ -98,6 +103,11 @@ func TestAuthenticationAndSessionLifecycle(t *testing.T) {
 	expectStatus(t, response, http.StatusOK)
 	if result := decodeBody[userResponse](t, response); result.User.Email != "buyer@example.com" {
 		t.Fatalf("wrong account: %+v", result)
+	}
+	activeSession := api(handler, http.MethodGet, "/api/session", "", nil, cookie)
+	expectStatus(t, activeSession, http.StatusOK)
+	if activeSession.Body.String() != response.Body.String() {
+		t.Fatalf("session returned a different account: %s", activeSession.Body.String())
 	}
 	if response.Header().Get("Cache-Control") != "no-store" {
 		t.Fatal("account response must disable caching")
