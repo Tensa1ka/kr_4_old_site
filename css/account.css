@@ -80,15 +80,6 @@
   font-weight: 800;
 }
 
-.account-error {
-  margin: 0 0 var(--space-md);
-  padding: var(--space-sm) var(--space-md);
-  border-inline-start: 3px solid var(--color-danger);
-  border-radius: var(--radius-sm);
-  color: var(--color-danger);
-  background: var(--color-danger-bg);
-}
-
 .account-grid {
   display: grid;
   align-items: start;

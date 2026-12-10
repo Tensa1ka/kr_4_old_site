@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { MAX_QUANTITY } from '../js/cart.mjs';
 import { formatPrice } from '../js/product.mjs';
 import { Breadcrumbs } from './layout.jsx';
+import { ErrorNotice, FormField, useFormValidation, ValidationNotice } from './form-feedback.jsx';
 import { productsById } from './products.mjs';
 
 export async function storefrontRequest(path, { method = 'GET', body, signal } = {}) {
@@ -121,14 +122,14 @@ function AuthForm({ onSignIn }) {
   const [error, setError] = useState('');
 
   function changeMode(next) {
+    if (next === register) return;
     setRegister(next);
+    resetValidation();
     setError('');
   }
 
-  async function submit(event) {
-    event.preventDefault();
+  async function submit(fields) {
     if (pending) return;
-    const fields = new FormData(event.currentTarget);
     const body = { email: fields.get('email').trim(), password: fields.get('password') };
     if (register) body.name = fields.get('name').trim();
     setError('');
@@ -143,6 +144,11 @@ function AuthForm({ onSignIn }) {
     }
   }
 
+  const { errors, handlers, resetValidation, hasSubmitErrors } = useFormValidation(fields => {
+    void submit(fields);
+    return false;
+  }, () => { if (error) setError(''); });
+
   return (
     <div className="account-panel account-auth">
       <div className="account-auth__options" role="group" aria-label="Действие с аккаунтом">
@@ -151,26 +157,21 @@ function AuthForm({ onSignIn }) {
         <button className="account-auth__option" type="button" aria-pressed={register}
                 disabled={pending} onClick={() => changeMode(true)}>Регистрация</button>
       </div>
-      <form method="post" onSubmit={submit} onChange={() => { if (error) setError(''); }}>
+      <form method="post" noValidate aria-busy={pending || undefined} {...handlers}>
         <fieldset className="account-auth__fields" disabled={pending}>
           <legend>{register ? 'Создайте аккаунт' : 'Войдите в аккаунт'}</legend>
-          {register && <div className="order-form__field">
-            <label className="order-form__label" htmlFor="account-name">Имя</label>
-            <input className="order-form__input" id="account-name" name="name" autoComplete="name" minLength={2} required />
-          </div>}
-          <div className="order-form__field">
-            <label className="order-form__label" htmlFor="account-email">E-mail</label>
-            <input className="order-form__input" id="account-email" name="email" type="email"
-                   autoComplete="email" maxLength={254} required />
-          </div>
-          <div className="order-form__field">
-            <label className="order-form__label" htmlFor="account-password">Пароль</label>
-            <input className="order-form__input" id="account-password" name="password" type="password" key={String(register)}
-                   autoComplete={register ? 'new-password' : 'current-password'} minLength={register ? 12 : undefined}
-                   aria-describedby={register ? 'account-password-hint' : undefined} required />
-            {register && <small className="order-form__hint" id="account-password-hint">От 12 до 128 символов.</small>}
-          </div>
-          {error && <p className="account-error" role="alert">{error}</p>}
+          {register && <FormField id="account-name" name="name" label="Имя" autoComplete="name"
+                                  minLength={2} maxLength={100} required error={errors['account-name']} />}
+          <FormField id="account-email" name="email" label="E-mail" type="email"
+                     autoComplete="email" maxLength={254} required error={errors['account-email']}
+                     hint={register ? 'Например, name@example.com.' : 'Адрес, который вы указали при регистрации.'} />
+          <FormField key={String(register)} id="account-password" name="password" label="Пароль" type="password"
+                     autoComplete={register ? 'new-password' : 'current-password'}
+                     minLength={register ? 12 : undefined} maxLength={register ? 128 : undefined}
+                     hint={register ? 'От 12 до 128 символов. Можно использовать несколько слов.' : undefined}
+                     required error={errors['account-password']} />
+          {hasSubmitErrors && <ValidationNotice />}
+          {error && <ErrorNotice title={register ? 'Не удалось создать аккаунт' : 'Не удалось войти'} message={error} />}
           <button className="button button--primary" type="submit">
             {pending ? 'Подождите…' : register ? 'Зарегистрироваться' : 'Войти'}
           </button>
@@ -207,10 +208,9 @@ function OrderHistory({ onSessionExpired }) {
   return (
     <section className="account-panel account-history" aria-labelledby="account-history-heading">
       <h2 id="account-history-heading">История заказов</h2>
-      {error ? <div>
-        <p className="account-error" role="alert">{error}</p>
+      {error ? <ErrorNotice title="Не удалось загрузить заказы" message={error}>
         <button className="button button--secondary" type="button" onClick={retry}>Повторить</button>
-      </div> : orders === null ? <p role="status">Загружаем заказы…</p> : orders.length === 0 ? <div>
+      </ErrorNotice> : orders === null ? <p role="status">Загружаем заказы…</p> : orders.length === 0 ? <div>
         <p>Заказов пока нет.</p>
         <a className="button button--primary" href="catalog.html">Перейти в каталог</a>
       </div> : <ul className="account-history__list">
@@ -264,7 +264,7 @@ function AccountDashboard({ user, onSignOut, onSessionExpired }) {
           <dt>E-mail</dt>
           <dd>{user.email}</dd>
         </dl>
-        {error && <p className="account-error" role="alert">{error}</p>}
+        {error && <ErrorNotice title="Не удалось выйти" message={error} />}
         <button className="button button--secondary" type="button" disabled={pending} onClick={signOut}>
           {pending ? 'Выходим…' : 'Выйти'}
         </button>
@@ -315,8 +315,9 @@ export function AccountPage() {
           <p>Откройте сайт на Go-сервере, чтобы зарегистрироваться и просмотреть заказы. Здесь можно скачать черновик заявки.</p>
           <a className="button button--secondary" href={returnTo || 'order.html'}>Подготовить черновик</a>
         </div> : error ? <div className="account-panel account-auth">
-          <p className="account-error" role="alert">{error}</p>
-          <button className="button button--secondary" type="button" onClick={retry}>Повторить</button>
+          <ErrorNotice title="Не удалось открыть кабинет" message={error}>
+            <button className="button button--secondary" type="button" onClick={retry}>Повторить</button>
+          </ErrorNotice>
         </div> : available === null || user === undefined ? <p role="status">Проверяем подключение к магазину…</p>
           : user ? <AccountDashboard user={user} onSignOut={signOut} onSessionExpired={expireSession} />
             : <AuthForm onSignIn={signIn} />}

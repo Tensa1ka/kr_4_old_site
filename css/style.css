@@ -848,7 +848,7 @@ a:focus-visible {
   box-shadow: var(--shadow-md);
 }
 
-/* Плавное появление окна и затемнения */
+/* Плавное появление окна */
 .order-dialog[open] {
   animation: dialog-appear 0.25s ease-out;
 }
@@ -860,12 +860,10 @@ a:focus-visible {
 
 @keyframes dialog-appear {
   from {
-    opacity: 0;
     transform: translateY(16px) scale(0.98);
   }
 
   to {
-    opacity: 1;
     transform: none;
   }
 }
@@ -1009,6 +1007,12 @@ a:focus-visible {
   background-color: var(--color-danger-bg);
 }
 
+.order-form__input[aria-invalid="true"]:focus-visible,
+.order-form__select[aria-invalid="true"]:focus-visible,
+.order-form__textarea[aria-invalid="true"]:focus-visible {
+  outline-color: var(--color-danger);
+}
+
 .order-form__checkbox[aria-invalid="true"] {
   outline: 2px solid var(--color-danger);
   outline-offset: 2px;
@@ -1016,28 +1020,71 @@ a:focus-visible {
 
 /* Текст ошибки под полем. */
 .order-form__error {
-  margin: var(--space-xs) 0 0;
+  margin: 6px 0 0;
+  padding-inline-start: 9px;
+  border-inline-start: 2px solid var(--color-danger);
   font-size: 14px;
+  font-weight: 700;
+  line-height: 1.45;
   color: var(--color-danger);
 }
 
-.order-form__error:empty:not(.order-form__error--reserved) {
+.order-form__error:empty {
   display: none;
-}
-
-/* Резервируем место, чтобы сообщение об ошибке не сдвигало следующие элементы при уходе с поля. */
-.order-form__error--reserved {
-  min-block-size: 1lh;
-}
-
-.order-form__error:not(:empty)::before {
-  content: "⚠ ";
 }
 
 .order-form__hint {
   display: block;
-  margin-top: var(--space-xs);
+  margin-top: 6px;
   color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.form-alert {
+  margin-block: var(--space-md);
+  padding: 13px clamp(12px, 3vw, 18px);
+  border: 1px solid #e8bcb3;
+  border-inline-start: 3px solid var(--color-danger);
+  border-radius: var(--radius-md);
+  background: var(--color-danger-bg);
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.form-alert__message {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+}
+
+.form-alert__icon {
+  display: grid;
+  place-items: center;
+  inline-size: 22px;
+  block-size: 22px;
+  border-radius: 50%;
+  color: var(--color-white);
+  background: var(--color-danger);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.form-alert__message strong {
+  display: block;
+  color: var(--color-danger);
+  line-height: 1.4;
+}
+
+.form-alert__message p {
+  margin: var(--space-xs) 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.form-alert__actions {
+  margin: var(--space-sm) 0 0 32px;
 }
 
 .order-form__field--checkbox .order-form__label {
@@ -1489,10 +1536,6 @@ a:focus-visible {
 
   .order-form__fieldset {
     padding-inline: var(--space-md);
-  }
-
-  .order-form__error--reserved {
-    min-block-size: 2lh;
   }
 
   .order-form__actions .button {
